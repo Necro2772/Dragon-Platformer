@@ -17,7 +17,7 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
     }
 
     public void evadeStart(Player player, EffectManager effectManager, AnimationManager animManager) {
-        windAura = new WindAura(10, new Vector2(), effectManager, animManager, player.getBody());
+        //windAura = new WindAura(10, new Vector2(), effectManager, animManager, player.getBody());
         player.stats().setEvading(true);
         charge = 0;
     }
@@ -30,8 +30,8 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
 
     public void evadeEnd(Player player) {
         player.stats().setEvading(false);
-        windAura.destroySafe();
-        windAura = null;
+        //windAura.destroySafe();
+        //windAura = null;
         Vector2 dir = new Vector2(player.input().getInputDirection(), 0);
         if (player.input().upMove) {
             dir.y = 1;
@@ -39,12 +39,13 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
             dir.y = -1;
         }
         dir.nor();
-        float chargeTime = 1;
-        float dashForce = player.stats().evadeImpulse * Math.min(charge, chargeTime) / chargeTime;
-        player.applyTimedImpulse(dir.scl(dashForce * 2), 0.2f);
+        float chargeTime = 0.6f;
+        charge = Math.min(charge, chargeTime);
+        float dashForce = player.stats().evadeImpulse * charge / chargeTime;
+        player.applyTimedImpulse(dir.scl(dashForce), 0.1f);
         player.input().setGlide(true);
-        player.stats().chargeGlide(0.5f);
-        player.stats().chargeSoar(0.5f);
+        player.stats().chargeGlide(charge);
+        player.stats().chargeSoar(charge);
     }
 
     @Override

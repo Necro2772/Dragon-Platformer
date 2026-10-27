@@ -11,14 +11,14 @@ public class BouncingFireball extends Projectile {
     public BouncingFireball(float damage, float knockback, float health, float x, float y, float diameter,
                             Vector2 targetPos, EffectManager effectManager, AnimationManager animManager,
                             boolean isPlayer, World world) {
-        super(damage, knockback, health, 2f, x, y, diameter, diameter, effectManager.obtainFireball(),
+        super(damage, knockback, health, 3f, x, y, diameter, diameter, effectManager.obtainFireGold(),
             AnimationKey.EFFECT_FIREBALL, effectManager, animManager, isPlayer, world);
         setCollisionAsCircle(diameter / 2 - 0.1f, new Vector2(0.1f, 0));
         setReflectOnStatic();
         setTargetPos(new Vector2(targetPos));
         setAutoMove(true);
         setMovementType(MovementType.LINE);
-        setSpeed(20);
+        setSpeed(24);
         setAcceleration(0);
         init();
     }

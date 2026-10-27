@@ -21,6 +21,13 @@ public class EffectManager {
     private final ParticleEffectPool explosionPool;
     private final ParticleEffectPool fireMeleePool;
 
+    private final ParticleEffectPool chargeFirePurplePool;
+    private final ParticleEffectPool chargeFireBluePool;
+    private final ParticleEffectPool chargeFireGoldPool;
+    private final ParticleEffectPool firePurplePool;
+    private final ParticleEffectPool fireBluePool;
+    private final ParticleEffectPool fireGoldPool;
+
     private final ParticleEffectPool iceSpikePool;
     private final ParticleEffectPool chargeIcePlayerPool;
     private final ParticleEffectPool iceSpikeHitPool;
@@ -50,6 +57,13 @@ public class EffectManager {
         fireballMediumPool = initPool("fireballmedium.p", atlas, 5, 10);
         explosionPool = initPool("explosion.p", atlas, 5, 10);
         fireMeleePool = initPool("firemelee.p", atlas, 1, 5);
+
+        chargeFireBluePool = initPool("chargefireblue.p", atlas, 3, 8);
+        chargeFirePurplePool = initPool("chargefirepurple.p", atlas, 3, 8);
+        chargeFireGoldPool = initPool("chargefiregold.p", atlas, 3, 8);
+        fireBluePool = initPool("fireblue.p", atlas, 5, 10);
+        firePurplePool = initPool("firepurple.p", atlas, 5, 10);
+        fireGoldPool = initPool("firegold.p", atlas, 5, 10);
 
         chargeIcePlayerPool = initPool("chargeiceplayer.p", atlas, 1, 3);
         iceSpikePool = initPool("icespike.p", atlas, 5, 10);
@@ -131,6 +145,30 @@ public class EffectManager {
 
     public PooledEffect obtainExplosion() {
         return obtainEffect(explosionPool);
+    }
+
+    public PooledEffect obtainChargeFireBlue() {
+        return obtainEffect(chargeFireBluePool);
+    }
+
+    public PooledEffect obtainChargeFirePurple() {
+        return obtainEffect(chargeFirePurplePool);
+    }
+
+    public PooledEffect obtainChargeFireGold() {
+        return obtainEffect(chargeFireGoldPool);
+    }
+
+    public PooledEffect obtainFireBlue() {
+        return obtainEffect(fireBluePool);
+    }
+
+    public PooledEffect obtainFirePurple() {
+        return obtainEffect(firePurplePool);
+    }
+
+    public PooledEffect obtainFireGold() {
+        return obtainEffect(fireGoldPool);
     }
 
     public PooledEffect obtainChargeIcePlayer() {

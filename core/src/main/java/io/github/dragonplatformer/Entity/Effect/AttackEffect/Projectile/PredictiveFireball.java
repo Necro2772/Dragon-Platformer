@@ -9,18 +9,17 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
 
-public class TrackingFireball extends Projectile {
-    public TrackingFireball(float damage, float knockback, float health, float x, float y, float diameter,
-                            Vector2 targetPos, Vector2 targetVel, EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
-        super(damage, knockback, health, 1.5f, x, y, diameter, diameter, effectManager.obtainFireball(),
+public class PredictiveFireball extends Projectile {
+    public PredictiveFireball(float damage, float knockback, float health, float x, float y, float diameter,
+                              Vector2 targetPos, Vector2 targetVel, EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
+        super(damage, knockback, health, 1.5f, x, y, diameter, diameter, effectManager.obtainFirePurple(),
             AnimationKey.EFFECT_FIREBALL, effectManager, animManager, isPlayer, world);
         setCollisionAsCircle(diameter / 2, new Vector2());
         setTargetPos(targetPos);
         setTargetVel(targetVel);
         setAutoMove(true);
-        setMovementType(MovementType.APPROACH);
+        setMovementType(MovementType.PREDICT_LINE);
         setSpeed(18);
-        setAcceleration(0, 60);
         init();
     }
 

@@ -368,118 +368,454 @@ gargoyle-melee
   index: 3
 
 pack4.png
-size: 512, 256
+size: 1024, 512
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
-wyvern-idle
+wyvern_blue_idle
   rotate: false
-  xy: 2, 144
+  xy: 2, 428
   size: 64, 70
   orig: 64, 70
   offset: 0, 0
   index: 0
-wyvern-idle
+wyvern_blue_idle
   rotate: false
-  xy: 2, 72
+  xy: 2, 356
   size: 64, 70
   orig: 64, 70
   offset: 0, 0
   index: 1
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 68, 146
+  xy: 200, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 0
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 68, 76
+  xy: 267, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 1
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 135, 146
+  xy: 334, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 2
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 135, 76
+  xy: 401, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 3
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 202, 146
+  xy: 468, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 4
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 202, 76
+  xy: 535, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 5
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 269, 146
+  xy: 602, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 6
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 269, 76
+  xy: 669, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 7
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 336, 146
+  xy: 736, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 8
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 336, 76
+  xy: 803, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 9
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 403, 146
+  xy: 870, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 10
-wyvern_projectile
+wyvern_blue_projectile
   rotate: false
-  xy: 403, 76
+  xy: 937, 430
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
   index: 11
+wyvern_blue_projectile
+  rotate: false
+  xy: 134, 358
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 12
+wyvern_blue_projectile
+  rotate: false
+  xy: 134, 288
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 13
+wyvern_idle
+  rotate: false
+  xy: 68, 428
+  size: 64, 70
+  orig: 64, 70
+  offset: 0, 0
+  index: 0
+wyvern_idle
+  rotate: false
+  xy: 2, 284
+  size: 64, 70
+  orig: 64, 70
+  offset: 0, 0
+  index: 1
+wyvern_projectile
+  rotate: false
+  xy: 2, 142
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 0
+wyvern_projectile
+  rotate: false
+  xy: 2, 72
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 1
 wyvern_projectile
   rotate: false
   xy: 2, 2
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
+  index: 2
+wyvern_projectile
+  rotate: false
+  xy: 68, 214
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 3
+wyvern_projectile
+  rotate: false
+  xy: 201, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 4
+wyvern_projectile
+  rotate: false
+  xy: 201, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 5
+wyvern_projectile
+  rotate: false
+  xy: 268, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 6
+wyvern_projectile
+  rotate: false
+  xy: 268, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 7
+wyvern_projectile
+  rotate: false
+  xy: 335, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 8
+wyvern_projectile
+  rotate: false
+  xy: 335, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 9
+wyvern_projectile
+  rotate: false
+  xy: 402, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 10
+wyvern_projectile
+  rotate: false
+  xy: 402, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 11
+wyvern_projectile
+  rotate: false
+  xy: 469, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
   index: 12
 wyvern_projectile
   rotate: false
-  xy: 69, 6
+  xy: 469, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 13
+wyvern_purple_idle
+  rotate: false
+  xy: 68, 356
+  size: 64, 70
+  orig: 64, 70
+  offset: 0, 0
+  index: 0
+wyvern_purple_idle
+  rotate: false
+  xy: 134, 428
+  size: 64, 70
+  orig: 64, 70
+  offset: 0, 0
+  index: 1
+wyvern_purple_projectile
+  rotate: false
+  xy: 536, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 0
+wyvern_purple_projectile
+  rotate: false
+  xy: 536, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 1
+wyvern_purple_projectile
+  rotate: false
+  xy: 603, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 2
+wyvern_purple_projectile
+  rotate: false
+  xy: 603, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 3
+wyvern_purple_projectile
+  rotate: false
+  xy: 670, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 4
+wyvern_purple_projectile
+  rotate: false
+  xy: 670, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 5
+wyvern_purple_projectile
+  rotate: false
+  xy: 737, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 6
+wyvern_purple_projectile
+  rotate: false
+  xy: 737, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 7
+wyvern_purple_projectile
+  rotate: false
+  xy: 804, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 8
+wyvern_purple_projectile
+  rotate: false
+  xy: 804, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 9
+wyvern_purple_projectile
+  rotate: false
+  xy: 871, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 10
+wyvern_purple_projectile
+  rotate: false
+  xy: 871, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 11
+wyvern_purple_projectile
+  rotate: false
+  xy: 938, 360
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 12
+wyvern_purple_projectile
+  rotate: false
+  xy: 938, 290
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 13
+wyvern_yellow_idle
+  rotate: false
+  xy: 2, 212
+  size: 64, 70
+  orig: 64, 70
+  offset: 0, 0
+  index: 0
+wyvern_yellow_idle
+  rotate: false
+  xy: 68, 284
+  size: 64, 70
+  orig: 64, 70
+  offset: 0, 0
+  index: 1
+wyvern_yellow_projectile
+  rotate: false
+  xy: 69, 144
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 0
+wyvern_yellow_projectile
+  rotate: false
+  xy: 69, 74
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 1
+wyvern_yellow_projectile
+  rotate: false
+  xy: 69, 4
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 2
+wyvern_yellow_projectile
+  rotate: false
+  xy: 135, 218
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 3
+wyvern_yellow_projectile
+  rotate: false
+  xy: 202, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 4
+wyvern_yellow_projectile
+  rotate: false
+  xy: 269, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 5
+wyvern_yellow_projectile
+  rotate: false
+  xy: 336, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 6
+wyvern_yellow_projectile
+  rotate: false
+  xy: 403, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 7
+wyvern_yellow_projectile
+  rotate: false
+  xy: 470, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 8
+wyvern_yellow_projectile
+  rotate: false
+  xy: 537, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 9
+wyvern_yellow_projectile
+  rotate: false
+  xy: 604, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 10
+wyvern_yellow_projectile
+  rotate: false
+  xy: 671, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 11
+wyvern_yellow_projectile
+  rotate: false
+  xy: 738, 220
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: 12
+wyvern_yellow_projectile
+  rotate: false
+  xy: 805, 220
   size: 65, 68
   orig: 65, 68
   offset: 0, 0
@@ -1147,14 +1483,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 2
 firedragon_idle
   rotate: false
   xy: 458, 698
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
+  index: 1
 firedragon_run
   rotate: false
   xy: 922, 16
@@ -1901,14 +2237,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 5
+  index: 4
 firedragon_idle
   rotate: false
   xy: 156, 2
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 4
+  index: 5
 firedragon_idle
   rotate: false
   xy: 468, 18
@@ -1950,14 +2286,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 11
+  index: 12
 firedragon_idle
   rotate: false
   xy: 600, 18
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 12
+  index: 11
 firedragon_idle
   rotate: false
   xy: 666, 24
@@ -1971,14 +2307,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 14
+  index: 15
 firedragon_idle
   rotate: false
   xy: 666, 24
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 15
+  index: 14
 firedragon_idle
   rotate: false
   xy: 732, 24

@@ -160,6 +160,15 @@ public class GameScreen implements Screen {
                     case "wyvern":
                         new Wyvern(posx, posy, world, effectManager, animManager);
                         break;
+                    case "wyvernblue":
+                        new WyvernBlue(posx, posy, world, effectManager, animManager);
+                        break;
+                    case "wyvernpurple":
+                        new WyvernPurple(posx, posy, world, effectManager, animManager);
+                        break;
+                    case "wyverngold":
+                        new WyvernGold(posx, posy, world, effectManager, animManager);
+                        break;
                     case "gargoyle":
                         new Gargoyle(posx, posy, world, effectManager, animManager);
                         break;
@@ -359,7 +368,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        int cursorRadius = game.viewport.getScreenWidth() / 10;
+        int cursorRadius = game.viewport.getScreenWidth() / 6;
         int screenCenterX = game.viewport.getScreenWidth() / 2;
         int screenCenterY = game.viewport.getScreenHeight() / 2;
         Gdx.input.setCursorPosition(
@@ -502,8 +511,9 @@ public class GameScreen implements Screen {
                 if (e instanceof AttackEffect) effects.add((AttackEffect) e);
                 else if (e instanceof Actor) {
                     Actor<?> c = (Actor<?>) e;
-                    if (c instanceof Player && ((Player) e).stats().isEvading()) counterBodies.add(c);
-                    else if (c.getHitFlash()) hitBodies.add(c);
+//                    if (c instanceof Player && ((Player) e).stats().isEvading()) counterBodies.add(c);
+//                    else
+                        if (c.getHitFlash()) hitBodies.add(c);
                     else if (c.stats().isInvulnerable()) invulBodies.add(c);
                     else if (c.stats().isSlowed()) slowBodies.add(c);
                     else c.draw(game.batch, delta);

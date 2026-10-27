@@ -23,6 +23,7 @@ public abstract class Entity<T extends EntityState> {
     private final Body body;
     private final float width;
     private final float height;
+    private Color color;
     protected T state;
     protected float stateTime = 0;
     private int sDirection = 1;
@@ -149,7 +150,7 @@ public abstract class Entity<T extends EntityState> {
                 if (direction.angleDeg(getBody().getLinearVelocity()) > 180) {
                     turnDir = -1;
                 }
-                float turnForce = Math.min(180 - Math.abs(direction.angleDeg(getBody().getLinearVelocity()) - 180), 90) / 90;
+                float turnForce = (float) Math.sin(Math.min(180 - Math.abs(direction.angleDeg(getBody().getLinearVelocity()) - 180), 90));
                 applyTurnForce(turnAcceleration * turnForce, turnDir);
             } else {
                 applyClampedForce(direction.scl(getAcceleration()), new Vector2(-speed, -speed),
@@ -262,13 +263,28 @@ public abstract class Entity<T extends EntityState> {
         if (!enabled || !visible) return;
         try {
             TextureRegion frame = anims.get(getState()).getKeyFrame(getStateTime());
-            batch.draw(frame,
-                getPosition().x - (frame.getRegionWidth() / 2f + anims.get(getState()).getOffset().x) / 32f,
-                getPosition().y - (frame.getRegionHeight() / 2f + anims.get(getState()).getOffset().y) / 32f,
-                (frame.getRegionWidth() / 2f + anims.get(getState()).getOffset().x) / 32f,
-                (frame.getRegionHeight() / 2f + anims.get(getState()).getOffset().y) / 32f,
-                frame.getRegionWidth() / 32f, frame.getRegionHeight() / 32f, getSpriteDirection(),
-                1, 0);
+            float x = getPosition().x - (frame.getRegionWidth() / 2f + anims.get(getState()).getOffset().x) / 32f;
+            float y = getPosition().y - (frame.getRegionHeight() / 2f + anims.get(getState()).getOffset().y) / 32f;
+            float width = frame.getRegionWidth() / 32f;
+            float height = frame.getRegionHeight() / 32f;
+
+//            float color = batch.getColor().toFloatBits();
+//            if (this.color != null) {
+//                color = this.color.toFloatBits();
+//            }
+//
+//            float[] vertices = new float[]{
+//                x, y, color, frame.getU(), frame.getV(),
+//                x, y + height, color, frame.getU(), frame.getV2(),
+//                x + width, y + width, color, frame.getU2(), frame.getV2(),
+//                x + width, y, color, frame.getU2(), frame.getV(),
+//            };
+//            batch.draw(frame.getTexture(), vertices, 0, 4 * 5);
+
+            batch.draw(
+                frame, x, y, getPosition().x - x, getPosition().y - y,
+                width, height, getSpriteDirection(), 1, 0
+            );
         } catch (Exception e) {
             if (getState() == null) System.err.printf("Null state on object [%s]%n", getClass());
             else System.err.printf("Couldn't find animation for state [%s] of object [%s]%n",

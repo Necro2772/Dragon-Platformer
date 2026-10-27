@@ -329,12 +329,54 @@ public class AnimationManager {
                     enemyAnimations.put(key, Map.ofEntries(
                         Map.entry(EnemyState.IDLE, new AnimationWrapper(
                             0.6f / 2,
-                            atlas.findRegions("wyvern-idle"),
+                            atlas.findRegions("wyvern_idle"),
                             Animation.PlayMode.LOOP
                         )),
                         Map.entry(EnemyState.ATTACK, new AnimationWrapper(
                             1.5f / 14,
                             atlas.findRegions("wyvern_projectile"),
+                            Animation.PlayMode.NORMAL
+                        ))
+                    ));
+                    break;
+                case ENEMY_WYVERN_BLUE:
+                    enemyAnimations.put(key, Map.ofEntries(
+                        Map.entry(EnemyState.IDLE, new AnimationWrapper(
+                            0.6f / 2,
+                            atlas.findRegions("wyvern_blue_idle"),
+                            Animation.PlayMode.LOOP
+                        )),
+                        Map.entry(EnemyState.ATTACK, new AnimationWrapper(
+                            1.5f / 14,
+                            atlas.findRegions("wyvern_blue_projectile"),
+                            Animation.PlayMode.NORMAL
+                        ))
+                    ));
+                    break;
+                case ENEMY_WYVERN_PURPLE:
+                    enemyAnimations.put(key, Map.ofEntries(
+                        Map.entry(EnemyState.IDLE, new AnimationWrapper(
+                            0.6f / 2,
+                            atlas.findRegions("wyvern_purple_idle"),
+                            Animation.PlayMode.LOOP
+                        )),
+                        Map.entry(EnemyState.ATTACK, new AnimationWrapper(
+                            1.5f / 14,
+                            atlas.findRegions("wyvern_purple_projectile"),
+                            Animation.PlayMode.NORMAL
+                        ))
+                    ));
+                    break;
+                case ENEMY_WYVERN_GOLD:
+                    enemyAnimations.put(key, Map.ofEntries(
+                        Map.entry(EnemyState.IDLE, new AnimationWrapper(
+                            0.6f / 2,
+                            atlas.findRegions("wyvern_yellow_idle"),
+                            Animation.PlayMode.LOOP
+                        )),
+                        Map.entry(EnemyState.ATTACK, new AnimationWrapper(
+                            1.5f / 14,
+                            atlas.findRegions("wyvern_yellow_projectile"),
                             Animation.PlayMode.NORMAL
                         ))
                     ));
@@ -349,6 +391,9 @@ public class AnimationManager {
             switch (key) {
                 case ENEMY_GARGOYLE:
                 case ENEMY_WYVERN:
+                case ENEMY_WYVERN_BLUE:
+                case ENEMY_WYVERN_PURPLE:
+                case ENEMY_WYVERN_GOLD:
                     enemyAnimationEvents.put(key, Map.ofEntries(
                         Map.entry(EnemyState.ATTACK, List.of(
                             new AnimationEvent(0.75f, AnimationEventKey.hitframe)

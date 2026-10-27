@@ -18,7 +18,7 @@ public class Fireball extends Projectile {
         setTargetPos(new Vector2(targetPos));
         setAutoMove(true);
         setMovementType(MovementType.LINE);
-        setSpeed(16);
+        setSpeed(20);
         setAcceleration(10);
         init();
     }

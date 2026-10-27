@@ -4,13 +4,11 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.TrackingFireball;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.*;
 
 public class Wyvern extends Enemy {
-    private final float idleWait = 2f;
-    private final float comboHits = 2;
-
+    private final float idleWait = 1.5f;
+    private final float comboHits = 1;
 
     private ParticleEffect fireChargeEffect;
 
@@ -72,19 +70,40 @@ public class Wyvern extends Enemy {
     }
 
     private void attack() {
-//        new Fireball(
-//            1, 5, 1, getBody().getPosition().x,
-//            getBody().getPosition().y + getWidth() / 2f, 1,
-//            new Vector2(stats().getPlayerPos()),
-//            effectManager, animManager, false, getBody().getWorld()
-//        );
-        new TrackingFireball(
+        // Linear, orange
+        new Fireball(
             1, 5, 1, getBody().getPosition().x,
             getBody().getPosition().y + getWidth() / 2f, 1,
-            stats().getPlayerPos(), stats().getPlayerVel(),
+            new Vector2(stats().getPlayerPos()),
             effectManager, animManager, false, getBody().getWorld()
         );
+
+        // Predictive, purple
+//        new PredictiveFireball(
+//            1, 5, 1, getBody().getPosition().x,
+//            getBody().getPosition().y + getWidth() / 2f, 2,
+//            stats().getPlayerPos(), stats().getPlayerVel(),
+//            effectManager, animManager, false, getBody().getWorld()
+//        );
+
+        // Reflective, yellow/white
+//        new BouncingFireball(
+//            1, 5, 1, getBody().getPosition().x,
+//            getBody().getPosition().y + getWidth() / 2f, 2,
+//            stats().getPlayerPos(),
+//            effectManager, animManager, false, getBody().getWorld()
+//        );
+
+        // Accelerating, blue
+//        new AcceleratingFireball(
+//            1, 5, 1, getBody().getPosition().x,
+//            getBody().getPosition().y + getWidth() / 2f, 1,
+//            stats().getPlayerPos(), stats().getPlayerVel(),
+//            effectManager, animManager, false, getBody().getWorld()
+//        );
     }
+
+
 
     @Override
     public void death() {

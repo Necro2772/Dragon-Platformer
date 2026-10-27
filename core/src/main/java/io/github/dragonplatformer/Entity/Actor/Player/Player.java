@@ -21,9 +21,9 @@ public class Player extends Actor<PlayerState> {
     private final GameScreen screen;
     public final PlayerInput input = new PlayerInput();
     private final int itemPickupFixtureIndex;
-    private final int evadeFixtureIndex;
+//    private final int evadeFixtureIndex;
     private int enemyContact = 0;
-    private int evadeContact = 0;
+//    private int evadeContact = 0;
     private Enemy enemyContactEntity;
     private ParticleEffect glideEffect;
     private final ParticleEffect cursorEffect;
@@ -34,7 +34,7 @@ public class Player extends Actor<PlayerState> {
         this.screen = screen;
 
         setAsPlayer();
-        setHitboxShapeCircle(0.7f);
+        setHitboxShapeCircle(0.6f);
         setMass(2f);
         setStats(stats);
         setAutoMove(false);
@@ -52,17 +52,17 @@ public class Player extends Actor<PlayerState> {
         itemPickupFixtureIndex = getBody().getFixtureList().indexOf(itemPickupFixture, true);
         itemPickupShape.dispose();
 
-        FixtureDef evadeDef = new FixtureDef();
-        evadeDef.isSensor = true;
-        CircleShape evadeShape = new CircleShape();
-        evadeShape.setRadius(2);
-        evadeDef.shape = evadeShape;
-        Fixture evadeFixture = getBody().createFixture(evadeDef);
-        evadeFixture.setUserData(this);
-        evadeFixture.getFilterData().categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
-        evadeFixture.getFilterData().maskBits = GameContactListener.FilterBits.EFFECT.getBit();
-        evadeFixtureIndex = getBody().getFixtureList().indexOf(evadeFixture, true);
-        evadeShape.dispose();
+//        FixtureDef evadeDef = new FixtureDef();
+//        evadeDef.isSensor = true;
+//        CircleShape evadeShape = new CircleShape();
+//        evadeShape.setRadius(2);
+//        evadeDef.shape = evadeShape;
+//        Fixture evadeFixture = getBody().createFixture(evadeDef);
+//        evadeFixture.setUserData(this);
+//        evadeFixture.getFilterData().categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
+//        evadeFixture.getFilterData().maskBits = GameContactListener.FilterBits.EFFECT.getBit();
+//        evadeFixtureIndex = getBody().getFixtureList().indexOf(evadeFixture, true);
+//        evadeShape.dispose();
 
         state = PlayerState.IDLE;
         cursorEffect = effectManager.obtainChargeFirePlayer();
@@ -72,10 +72,11 @@ public class Player extends Actor<PlayerState> {
     public void act(float delta) {
         super.act(delta);
         getTargetPos().set(getPosition()).add(input().getCursor());
+        float cursorRange = 4;
         Vector2 cursorPosition = new Vector2(getPosition())
-            .add(new Vector2(getTargetPos()).sub(getPosition()).setLength2(9));
+            .add(new Vector2(getTargetPos()).sub(getPosition()).setLength(cursorRange));
         cursorEffect.setPosition(cursorPosition.x, cursorPosition.y);
-        if (stats().isEvading() && evadeContact > 0) input().setEvadeDash(true);
+        //if (stats().isEvading() && evadeContact > 0) input().setEvadeDash(true);
         input().update(delta);
         updatePlayerState();
         updatePlayerMovement(delta);
@@ -358,18 +359,18 @@ public class Player extends Actor<PlayerState> {
     protected void onAnimEvent(AnimationEvent animEvent) {
         super.onAnimEvent(animEvent);
         switch (animEvent.event) {
-            case evadestart:
-                break;
-            case evadeend:
-                break;
+//            case evadestart:
+//                break;
+//            case evadeend:
+//                break;
             case iframestart:
                 stats().setiFramesActive(true);
                 break;
             case iframeend:
                 stats().setiFramesActive(false);
                 break;
-            case hitframe:
-                break;
+//            case hitframe:
+//                break;
             default:
                 System.err.printf("Unknown Player AnimationEvent in state [%s]: %s%n",
                     state.name(), animEvent);
@@ -409,8 +410,8 @@ public class Player extends Actor<PlayerState> {
                     loot.setLooted();
                 }
             }
-        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
-            evadeContact++;
+//        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
+//            evadeContact++;
         } else if (getBody().getFixtureList().indexOf(entityFixture, true) == itemPickupFixtureIndex) {
             Loot item = (Loot) contactFixture.getUserData();
             item.moveToPlayer(getBody().getPosition());
@@ -433,17 +434,17 @@ public class Player extends Actor<PlayerState> {
             if (contactFixture.getUserData() instanceof Enemy) {
                 enemyContact--;
             }
-        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
-            evadeContact--;
+//        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
+//            evadeContact--;
         }
     }
 
     @Override
     public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
-        if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
-            if (stats().isEvading()) input().setEvadeDash(true);
-            return false;
-        }
+//        if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
+//            if (stats().isEvading()) input().setEvadeDash(true);
+//            return false;
+//        }
         if (stats().isIntangible()) return false;
         if (super.damage(attackDamage, attackOrigin, knockback, entityFixture)) {
             stats().setInvulnerable(1.5f);
@@ -478,7 +479,7 @@ public class Player extends Actor<PlayerState> {
         return (PlayerStats) super.stats();
     }
 
-    public int getEvadeContact() {
-        return evadeContact;
-    }
+//    public int getEvadeContact() {
+//        return evadeContact;
+//    }
 }

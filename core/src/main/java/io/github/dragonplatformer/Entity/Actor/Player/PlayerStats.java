@@ -191,7 +191,7 @@ public class PlayerStats extends ActorStats {
 
     @Override
     public boolean isIntangible() {
-        return super.isIntangible() || isiFramesActive() || isEvading();
+        return super.isIntangible() || isiFramesActive();
     }
 
     public BreathUpgrade getBreathUpgrade() {
