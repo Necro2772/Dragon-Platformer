@@ -125,19 +125,22 @@ public class GameInputProcessor implements InputProcessor {
     @Override
     public boolean touchDragged(int screenX, int screenY, int pointer) {
         Vector3 worldCoords = screen.getCamera().unproject(new Vector3(screenX, screenY, 0));
-        player.input.setCursor(new Vector2(
-            screenX - (float) screen.getViewport().getScreenWidth() / 2,
-            screenY - (float) screen.getViewport().getScreenHeight() / 2
-        ).scl(0.1f, -0.1f));
+//        player.input.setCursor(new Vector2(
+//            screenX - (float) screen.getViewport().getScreenWidth() / 2,
+//            screenY - (float) screen.getViewport().getScreenHeight() / 2
+//        ));
+        player.input.setCursor(new Vector2(worldCoords.x, worldCoords.y));
         return false;
     }
 
     @Override
     public boolean mouseMoved(int screenX, int screenY) {
-        player.input.setCursor(new Vector2(
-            screenX - (float) screen.getViewport().getScreenWidth() / 2,
-            screenY - (float) screen.getViewport().getScreenHeight() / 2
-        ).scl(0.1f, -0.1f));
+//        player.input.setCursor(new Vector2(
+//            screenX - (float) screen.getViewport().getScreenWidth() / 2,
+//            screenY - (float) screen.getViewport().getScreenHeight() / 2
+//        ).scl(0.1f, -0.1f));
+        Vector3 worldCoords = screen.getCamera().unproject(new Vector3(screenX, screenY, 0));
+        player.input.setCursor(new Vector2(worldCoords.x, worldCoords.y));
         return false;
     }
 

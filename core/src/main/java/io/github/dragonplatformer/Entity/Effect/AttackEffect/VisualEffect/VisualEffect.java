@@ -1,6 +1,7 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.VisualEffect;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
+import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
@@ -18,15 +19,20 @@ public abstract class VisualEffect extends AttackEffect {
             effectManager, animationManager, world);
         this.effect = effect;
         this.duration = duration;
+        setRotation(rotation);
         effect.reset();
         effect.setPosition(getPosition().x, getPosition().y);
-        effect.getEmitters().forEach((emmiter) -> emmiter.getAngle().setLow(rotation));
+        effect.getEmitters().forEach((emitter) -> emitter.getAngle().setLow(rotation));
+        effect.start();
     }
 
     @Override
     public void act(float delta) {
         super.act(delta);
-        if (effect != null) effect.setPosition(getPosition().x, getPosition().y);
+        if (effect != null) {
+            effect.setPosition(getPosition().x, getPosition().y);
+            effect.getEmitters().forEach((emitter) -> emitter.getAngle().setLow(getRotation()));
+        }
         duration -= delta;
         if (duration <= 0) setState(EffectState.DESTROYED);
     }

@@ -23,7 +23,27 @@ public class IceBreath extends BreathUpgrade {
     }
 
     @Override
-    public ParticleEffect getChargeParticle(EffectManager effectManager) {
+    protected void useCharged(Player player, EffectManager effectManager, AnimationManager animManager) {
+
+    }
+
+    @Override
+    protected void useUncharged(float charge, Player player, EffectManager effectManager, AnimationManager animationManager) {
+
+    }
+
+    @Override
+    protected float getRecoil(Player player) {
+        return 0;
+    }
+
+    @Override
+    protected float getCD() {
+        return 0;
+    }
+
+    @Override
+    protected ParticleEffect getCDParticle(EffectManager effectManager) {
         return effectManager.obtainChargeIcePlayer();
     }
 }

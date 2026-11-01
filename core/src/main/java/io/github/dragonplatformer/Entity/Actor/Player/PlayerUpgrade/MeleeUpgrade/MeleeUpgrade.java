@@ -25,8 +25,8 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
     }
 
     public void startMelee(Player player) {
-        float angle = new Vector2(player.getTargetPos()).sub(player.getPosition()).angleDeg();
-        if (player.input().isGliding()) {
+        //float angle = new Vector2(player.getTargetPos()).sub(player.getPosition()).angleDeg();
+        if (player.input().isGliding() && player.stats().getGlideAttackCD() <= 0) {
             if (player.input.downMove && !player.isGrounded()) {
                 player.setState(PlayerState.ATTACK_DIVE);
             } else if (player.input.upMove) {
@@ -34,12 +34,14 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
             } else {
                 player.setState(PlayerState.ATTACK_GLIDE);
             }
+            player.stats().resetGlideAttackCD();
         } else {
-            if (angle > 90 && angle < 270) player.setSpriteDirection(-1);
-            else player.setSpriteDirection(1);
-            if (angle > 45 && angle < 135) {
+            if (player.input.getInputDirection() != 0) {
+                player.setSpriteDirection(player.input.getInputDirection());
+            }
+            if (player.input.upMove) {
                 player.setState(PlayerState.ATTACK_UP);
-            } else if (angle > 225 && angle < 315 && !player.isGrounded()) {
+            } else if (player.input.downMove && !player.isGrounded()) {
                 player.setState(PlayerState.ATTACK_DOWN);
             } else if (player.isGrounded()) {
                 if (player.getState() == PlayerState.ATTACK_GROUND1) player.setState(PlayerState.ATTACK_GROUND2);
@@ -70,6 +72,8 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
                     player.getHitboxPosition().add(2f * player.getSpriteDirection(), 0.2f),
                     effectManager, animManager, player.getBody()
                 ).setSpawnDelay(0.2f).setReflect(reflect);
+                player.applyTimedImpulse(player.stats().attackImpulse * player.getSpriteDirection(), 0, 0.1f);
+                player.stats().setAttackBoost(true);
                 break;
             case ATTACK_DOWN:
                 new EmptyMelee(
@@ -77,6 +81,8 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
                     2 * hitboxSizeModifier, 2 * hitboxSizeModifier,
                     player.getHitboxPosition().add(0, -2), effectManager, animManager, player.getBody()
                 ).setSpawnDelay(0.2f).setReflect(reflect);
+                player.applyTimedImpulse(0, -player.stats().attackImpulse, 0.1f);
+                player.stats().setAttackBoost(true);
                 break;
             case ATTACK_UP:
                 new EmptyMelee(
@@ -84,46 +90,20 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
                     2 * hitboxSizeModifier, 2 * hitboxSizeModifier,
                     player.getHitboxPosition().add(0, 2), effectManager, animManager, player.getBody()
                 ).setSpawnDelay(0.2f).setReflect(reflect);
+                player.applyTimedImpulse(0, player.stats().attackImpulse, 0.1f);
+                player.stats().setAttackBoost(true);
                 break;
             case ATTACK_GLIDE:
-                player.applyTimedImpulse(new Vector2(player.getBody().getLinearVelocity()).setLength(15), 0.4f);
-//                player.applyTimedImpulse(
-//                    player.stats().attackGlideImpulseX * player.getSpriteDirection(), player.stats().attackGlideImpulseY, 0.1f
-//                );
-                new GlideAttack(
-                    1, 15, 0.4f,
-                    3 * hitboxSizeModifier, 3 * hitboxSizeModifier,
-                    player.getHitboxPosition().add(1f * player.getSpriteDirection() * hitboxSizeModifier, 0),
-                    90 + player.getSpriteDirection() * 90,
-                    getGlideAttackEffect(effectManager),
-                    effectManager, animManager, player.getBody()
-                ).setSpawnDelay(0.2f).setReflect(reflect);
-                player.stats().chargeGlide(-1);
-                break;
             case ATTACK_DIVE:
-                player.applyTimedImpulse(new Vector2(player.getBody().getLinearVelocity()).setLength(15), 0.4f);
-//                player.applyTimedImpulse(0, -player.stats().attackDiveImpulse, 0.1f);
-                new GlideAttack(
-                    1, 15, 0.4f,
-                    3 * hitboxSizeModifier, 3 * hitboxSizeModifier,
-                    player.getHitboxPosition().add(0, -1 * hitboxSizeModifier), -90,
-                    getGlideAttackEffect(effectManager),
-                    effectManager, animManager, player.getBody()
-                ).setSpawnDelay(0.2f).setReflect(reflect);
-                player.stats().chargeGlide(-1);
-                break;
             case ATTACK_SOAR:
-                player.applyTimedImpulse(new Vector2(player.getBody().getLinearVelocity()).setLength(15), 0.4f);
-//                player.applyTimedImpulse(0, player.stats().attackSoarImpulse, 0.1f);
                 new GlideAttack(
                     1, 15, 0.4f,
                     3 * hitboxSizeModifier, 3 * hitboxSizeModifier,
-                    player.getHitboxPosition().add(0, 1 * hitboxSizeModifier), 90,
+                    player.getHitboxPosition().add(0, 0),
+                    player.getBody().getLinearVelocity().angleDeg(),
                     getGlideAttackEffect(effectManager),
                     effectManager, animManager, player.getBody()
                 ).setSpawnDelay(0.2f).setReflect(reflect);
-                player.stats().chargeGlide(-1);
-                player.stats().chargeSoar(-1);
                 break;
         }
     }

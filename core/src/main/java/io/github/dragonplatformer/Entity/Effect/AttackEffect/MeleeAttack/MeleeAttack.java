@@ -168,6 +168,10 @@ public abstract class MeleeAttack extends AttackEffect {
         return reflectProjectiles;
     }
 
+    public float getDuration() {
+        return duration;
+    }
+
     @Override
     public void act(float delta) {
         if (this.enabled) {

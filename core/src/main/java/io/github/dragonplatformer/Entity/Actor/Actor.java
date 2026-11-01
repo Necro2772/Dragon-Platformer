@@ -21,6 +21,7 @@ public abstract class Actor<T extends EntityState> extends Entity<T> {
     //private final ArrayList<Fixture> overlapFixtures = new ArrayList<>();
     private float hitEffectTimer = 0;
     private ActorStats stats;
+    private boolean bufferLand = false;
 
     public Actor(float x, float y, float width, float height, Map<T, AnimationWrapper> anims,
                  Map<T, List<AnimationEvent>> animEvents, EffectManager effectManager, AnimationManager animManager,
@@ -155,6 +156,10 @@ public abstract class Actor<T extends EntityState> extends Entity<T> {
             timeScale -= 0.8f * stats().getSlowEffect();
             applyWeightedForce(0, -10 * stats().getSlowEffect());
         }
+        if (bufferLand) {
+            bufferLand = false;
+            land();
+        }
         super.act(delta * timeScale);
         stats().update(delta * timeScale);
         if (hitEffectTimer >= 0) hitEffectTimer -= delta * timeScale;
@@ -168,7 +173,7 @@ public abstract class Actor<T extends EntityState> extends Entity<T> {
     public void beginContact(Fixture entityFixture, Fixture contactFixture) {
         if (getBody().getFixtureList().indexOf(entityFixture, true) == getJumpSensorIndex()) {
             groundContact++;
-            if (groundContact == 1) land();
+            if (groundContact == 1) bufferLand = true;
         }
 //        if (getBody().getFixtureList().indexOf(entityFixture, true) == getHitboxIndex()
 //            && contactFixture.getUserData() instanceof Actor) {

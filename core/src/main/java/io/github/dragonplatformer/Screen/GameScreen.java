@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import io.github.dragonplatformer.AreaID;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
 import io.github.dragonplatformer.Entity.Actor.*;
@@ -30,6 +31,7 @@ import io.github.dragonplatformer.Entity.Effect.Portal.Portal;
 import io.github.dragonplatformer.Main;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 
 public class GameScreen implements Screen {
@@ -144,7 +146,7 @@ public class GameScreen implements Screen {
         world.setContactListener(new GameContactListener());
         gameInputProcessor = new GameInputProcessor(player, this);
         Gdx.input.setInputProcessor(gameInputProcessor);
-        Gdx.input.setCursorCatched(true);
+        //Gdx.input.setCursorCatched(true);
 
     }
 
@@ -371,9 +373,13 @@ public class GameScreen implements Screen {
         int cursorRadius = game.viewport.getScreenWidth() / 6;
         int screenCenterX = game.viewport.getScreenWidth() / 2;
         int screenCenterY = game.viewport.getScreenHeight() / 2;
+//        Gdx.input.setCursorPosition(
+//            MathUtils.clamp(Gdx.input.getX(), screenCenterX - cursorRadius, screenCenterX + cursorRadius),
+//            MathUtils.clamp(Gdx.input.getY(), screenCenterY - cursorRadius, screenCenterY + cursorRadius)
+//        );
         Gdx.input.setCursorPosition(
-            MathUtils.clamp(Gdx.input.getX(), screenCenterX - cursorRadius, screenCenterX + cursorRadius),
-            MathUtils.clamp(Gdx.input.getY(), screenCenterY - cursorRadius, screenCenterY + cursorRadius)
+            MathUtils.clamp(Gdx.input.getX(), 0, game.viewport.getScreenWidth()),
+            MathUtils.clamp(Gdx.input.getY(), 0, game.viewport.getScreenHeight())
         );
 
         gameTime += delta;
@@ -410,7 +416,11 @@ public class GameScreen implements Screen {
 
     public void changeLevel(String level) {
         this.pause();
-        game.loadNewLevel(level);
+        if (level.equals("nextLevel")) {
+            game.loadNextLevel();
+        } else {
+            game.loadNewArea(AreaID.getByName(level));
+        }
     }
 
     public void gameOver() {

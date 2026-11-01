@@ -152,7 +152,7 @@
  <objectgroup id="3" name="Flags">
   <object id="8" x="2787.09" y="2025.09" width="68" height="98">
    <properties>
-    <property name="stageexit" value="cave-1"/>
+    <property name="stageexit" value="cave"/>
    </properties>
   </object>
   <object id="9" x="2294.85" y="2080.88">

@@ -2,7 +2,6 @@ package io.github.dragonplatformer;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -10,14 +9,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerStats;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.FireBreath;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.IceBreath;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.DefaultEvade;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.FireEvade;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.IceEvade;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.MeleeUpgrade.DefaultMelee;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.MeleeUpgrade.EarthMelee;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.MeleeUpgrade.FireMelee;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.MeleeUpgrade.IceMelee;
 import io.github.dragonplatformer.Screen.GameScreen;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
@@ -30,6 +23,7 @@ public class Main extends Game {
     public CharacterStatsScreen statsScreen;
     public GameScreen currentScreen;
     public PlayerStats playerStats;
+    public Area currentArea;
 
     @Override
     public void create() {
@@ -46,7 +40,9 @@ public class Main extends Game {
         playerStats.upgrade(new FireBreath(1));
         playerStats.upgrade(new DefaultEvade(1));
 
-        currentLevel = new LoadScreen(this, "tiledmaps/hub.tmx");
+        currentArea = new Area();
+        currentArea.loadLevel(AreaID.HUB);
+        currentLevel = new LoadScreen(this, currentArea.getLevel());
         this.setScreen(currentLevel);
     }
 
@@ -65,15 +61,21 @@ public class Main extends Game {
 
     }
 
-    public void loadNewLevel(String newLevel) {
-        currentLevel = new LoadScreen(this, "tiledmaps/" + newLevel + ".tmx");
+    public void loadNewArea(AreaID area) {
+        currentArea.loadLevel(area);
+        currentLevel = new LoadScreen(this, currentArea.getLevel());
+        this.setScreen(currentLevel);
+    }
+
+    public void loadNextLevel() {
+        currentLevel = new LoadScreen(this, currentArea.nextLevel());
         this.setScreen(currentLevel);
     }
 
     public void returnToHub() {
         playerStats.setHealth(playerStats.getMaxHealth());
         playerStats.addCrystals(-playerStats.getCrystals());
-        loadNewLevel("hub");
+        loadNewArea(AreaID.HUB);
     }
 
     public void openStats(GameScreen currentScreen) {

@@ -10,8 +10,8 @@ max: 200
 - Emission - 
 lowMin: 0.0
 lowMax: 0.0
-highMin: 100.0
-highMax: 100.0
+highMin: 30.0
+highMax: 30.0
 relative: false
 scalingCount: 2
 scaling0: 1.0
@@ -38,9 +38,7 @@ active: false
 - Y Offset - 
 active: false
 - Spawn Shape - 
-shape: ellipse
-edges: true
-side: top
+shape: point
 - Spawn Width - 
 lowMin: 0.2
 lowMax: 0.2
@@ -85,12 +83,12 @@ active: false
 active: true
 lowMin: 0.0
 lowMax: 0.0
-highMin: 2.0
-highMax: 2.0
+highMin: 10.0
+highMax: 10.0
 relative: false
 scalingCount: 2
 scaling0: 1.0
-scaling1: 1.0
+scaling1: 0.18644068
 timelineCount: 2
 timeline0: 0.0
 timeline1: 1.0
@@ -98,9 +96,9 @@ timeline1: 1.0
 active: true
 lowMin: 0.0
 lowMax: 0.0
-highMin: 0.0
-highMax: 0.0
-relative: false
+highMin: 80.0
+highMax: 100.0
+relative: true
 scalingCount: 1
 scaling0: 1.0
 timelineCount: 1
@@ -110,16 +108,7 @@ active: false
 - Wind - 
 active: false
 - Gravity - 
-active: true
-lowMin: 0.0
-lowMax: 0.0
-highMin: -2.0
-highMax: -2.0
-relative: false
-scalingCount: 1
-scaling0: 1.0
-timelineCount: 1
-timeline0: 0.0
+active: false
 - Tint - 
 colorsCount: 6
 colors0: 1.0
@@ -171,8 +160,8 @@ max: 200
 - Emission - 
 lowMin: 0.0
 lowMax: 0.0
-highMin: 100.0
-highMax: 100.0
+highMin: 30.0
+highMax: 30.0
 relative: false
 scalingCount: 2
 scaling0: 1.0
@@ -199,9 +188,7 @@ active: false
 - Y Offset - 
 active: false
 - Spawn Shape - 
-shape: ellipse
-edges: true
-side: bottom
+shape: point
 - Spawn Width - 
 lowMin: 0.2
 lowMax: 0.2
@@ -246,39 +233,39 @@ active: false
 active: true
 lowMin: 0.0
 lowMax: 0.0
-highMin: 2.0
-highMax: 2.0
+highMin: -10.0
+highMax: -10.0
 relative: false
 scalingCount: 2
 scaling0: 1.0
-scaling1: 1.0
+scaling1: 0.20338982
 timelineCount: 2
 timeline0: 0.0
 timeline1: 1.0
 - Angle - 
-active: false
+active: true
+lowMin: 0.0
+lowMax: 0.0
+highMin: 80.0
+highMax: 100.0
+relative: true
+scalingCount: 1
+scaling0: 1.0
+timelineCount: 1
+timeline0: 0.0
 - Rotation - 
 active: false
 - Wind - 
 active: false
 - Gravity - 
-active: true
-lowMin: 0.0
-lowMax: 0.0
-highMin: 2.0
-highMax: 2.0
-relative: false
-scalingCount: 1
-scaling0: 1.0
-timelineCount: 1
-timeline0: 0.0
+active: false
 - Tint - 
 colorsCount: 6
 colors0: 1.0
 colors1: 1.0
 colors2: 1.0
-colors3: 0.81960785
-colors4: 0.9764706
+colors3: 0.85882354
+colors4: 0.9882353
 colors5: 1.0
 timelineCount: 2
 timeline0: 0.0

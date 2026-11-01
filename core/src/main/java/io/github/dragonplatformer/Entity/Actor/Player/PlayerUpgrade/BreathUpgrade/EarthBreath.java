@@ -14,4 +14,24 @@ public class EarthBreath extends BreathUpgrade {
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
 
     }
+
+    @Override
+    protected void useCharged(Player player, EffectManager effectManager, AnimationManager animManager) {
+
+    }
+
+    @Override
+    protected void useUncharged(float charge, Player player, EffectManager effectManager, AnimationManager animationManager) {
+
+    }
+
+    @Override
+    protected float getRecoil(Player player) {
+        return 0;
+    }
+
+    @Override
+    protected float getCD() {
+        return 0;
+    }
 }

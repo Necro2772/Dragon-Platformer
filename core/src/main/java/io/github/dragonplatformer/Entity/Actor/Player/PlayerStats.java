@@ -17,11 +17,16 @@ public class PlayerStats extends ActorStats {
     private float projectileCD = 0;
     private float jumpMaxCD;
     private float jumpCD = 0;
+    private final float evadeMaxCD;
+    private float evadeCD = 0;
+    private final float glideAttackMaxCD;
+    private float glideAttackCD = 0;
     private int crystals;
     private float soarCharge = 0;
     private float glideCharge = 0;
     private boolean evading = false;
     private boolean iFramesActive = false;
+    private boolean attackBoost = false;
 
     // Movement Stats
     public float groundVelX = 8;
@@ -43,13 +48,17 @@ public class PlayerStats extends ActorStats {
     public float soarAccY = 8;
     public float evadeAccX = 0;
 
+    public float glideAttackAcc = 20;
+    public float glideAttackTurnAcc = 40;
+
     public float glideImpulseX = 4;
     public float glideImpulseY = 6;
     public float diveImpulseY = 2;
     public float soarImpulseY = 10;
     public float jumpImpulseAir = 10;
     public float jumpImpulseGround = 12;
-    public float evadeImpulse = 20;
+    public float evadeImpulse = 22;
+    public float attackImpulse = 5;
 
     public float attackGlideImpulseX = 10;
     public float attackGlideImpulseY = 4;
@@ -73,7 +82,8 @@ public class PlayerStats extends ActorStats {
 
     // GlideCharge
     public float glideChargeBase = 0.1f;
-    public float glideChargeMin = 0.3f;
+    public float glideChargeMin = 0.2f;
+    public float diveGlideMin = 0.4f;
     public float glideChargeMax = 1f;
     public float soarChargeMax = 1f;
 
@@ -84,6 +94,8 @@ public class PlayerStats extends ActorStats {
         this.crystals = crystals;
         setProjectileMaxCD(0.5f);
         setJumpMaxCD(0.75f);
+        evadeMaxCD = 0.75f;
+        glideAttackMaxCD = 1.5f;
     }
 
     @Override
@@ -91,6 +103,8 @@ public class PlayerStats extends ActorStats {
         super.update(delta);
         if (getProjectileCD() > 0) setProjectileCD(getProjectileCD() - delta);
         if (getJumpCD() > 0) setJumpCD(getJumpCD() - delta);
+        if (getEvadeCD() > 0) setEvadeCD(getEvadeCD() - delta);
+        if (glideAttackCD > 0) glideAttackCD -= delta;
     }
 
     public void resetProjectileCD() {
@@ -123,6 +137,26 @@ public class PlayerStats extends ActorStats {
 
     public void setJumpMaxCD(float jumpMaxCD) {
         this.jumpMaxCD = jumpMaxCD;
+    }
+
+    public float getEvadeCD() {
+        return evadeCD;
+    }
+
+    public void setEvadeCD(float evadeCD) {
+        this.evadeCD = evadeCD;
+    }
+
+    public void resetEvadeCD() {
+        setEvadeCD(evadeMaxCD);
+    }
+
+    public float getGlideAttackCD() {
+        return glideAttackCD;
+    }
+
+    public void resetGlideAttackCD() {
+        glideAttackCD = glideAttackMaxCD;
     }
 
     public float getProjectileCD() {
@@ -214,5 +248,13 @@ public class PlayerStats extends ActorStats {
         } else if (upgrade instanceof EvadeUpgrade) {
             evadeUpgrade = (EvadeUpgrade) upgrade;
         }
+    }
+
+    public boolean isAttackBoost() {
+        return attackBoost;
+    }
+
+    public void setAttackBoost(boolean attackBoost) {
+        this.attackBoost = attackBoost;
     }
 }

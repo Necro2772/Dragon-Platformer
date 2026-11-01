@@ -79,8 +79,8 @@ public class AnimationManager {
                     )
                 ), Map.entry(
                     PlayerState.EVADE, new AnimationWrapper(
-                        0.75f / 15,
-                        atlas.findRegions(skinName + "evade"),
+                        1/28f,
+                        atlas.findRegions(skinName + "fly"),
                         Animation.PlayMode.LOOP
                     )
                 ), Map.entry(

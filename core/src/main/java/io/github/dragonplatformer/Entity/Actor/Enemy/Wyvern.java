@@ -7,7 +7,7 @@ import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.*;
 
 public class Wyvern extends Enemy {
-    private final float idleWait = 1.5f;
+    private final float idleWait = 2f;
     private final float comboHits = 1;
 
     private ParticleEffect fireChargeEffect;
@@ -73,34 +73,10 @@ public class Wyvern extends Enemy {
         // Linear, orange
         new Fireball(
             1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 1,
+            getBody().getPosition().y + getWidth() / 2f, 0.8f,
             new Vector2(stats().getPlayerPos()),
             effectManager, animManager, false, getBody().getWorld()
         );
-
-        // Predictive, purple
-//        new PredictiveFireball(
-//            1, 5, 1, getBody().getPosition().x,
-//            getBody().getPosition().y + getWidth() / 2f, 2,
-//            stats().getPlayerPos(), stats().getPlayerVel(),
-//            effectManager, animManager, false, getBody().getWorld()
-//        );
-
-        // Reflective, yellow/white
-//        new BouncingFireball(
-//            1, 5, 1, getBody().getPosition().x,
-//            getBody().getPosition().y + getWidth() / 2f, 2,
-//            stats().getPlayerPos(),
-//            effectManager, animManager, false, getBody().getWorld()
-//        );
-
-        // Accelerating, blue
-//        new AcceleratingFireball(
-//            1, 5, 1, getBody().getPosition().x,
-//            getBody().getPosition().y + getWidth() / 2f, 1,
-//            stats().getPlayerPos(), stats().getPlayerVel(),
-//            effectManager, animManager, false, getBody().getWorld()
-//        );
     }
 
 

@@ -27,7 +27,12 @@ public class GlideAttack extends MeleeAttack {
     @Override
     public void act(float delta) {
         super.act(delta);
+        float rot = getBody().getLinearVelocity().angleDeg();
+        setRotation(rot);
+        glideAttackEffect.getEmitters().forEach((emmiter) ->
+            emmiter.getAngle().setLow(rot));
         glideAttackEffect.setPosition(getPosition().x + getBody().getLinearVelocity().x / 5, getPosition().y + getBody().getLinearVelocity().y / 5);
+        if (getDuration() <= 0.1f) glideAttackEffect.allowCompletion();
     }
 
     @Override

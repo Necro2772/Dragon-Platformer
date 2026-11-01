@@ -71,11 +71,11 @@ public class Player extends Actor<PlayerState> {
     @Override
     public void act(float delta) {
         super.act(delta);
-        getTargetPos().set(getPosition()).add(input().getCursor());
-        float cursorRange = 4;
-        Vector2 cursorPosition = new Vector2(getPosition())
-            .add(new Vector2(getTargetPos()).sub(getPosition()).setLength(cursorRange));
-        cursorEffect.setPosition(cursorPosition.x, cursorPosition.y);
+        getTargetPos().set(input().getCursor());
+//        float cursorRange = 4;
+//        Vector2 cursorPosition = new Vector2(getPosition())
+//            .add(new Vector2(getTargetPos()).sub(getPosition()).setLength(cursorRange));
+        cursorEffect.setPosition(getTargetPos().x, getTargetPos().y);
         //if (stats().isEvading() && evadeContact > 0) input().setEvadeDash(true);
         input().update(delta);
         updatePlayerState();
@@ -112,9 +112,8 @@ public class Player extends Actor<PlayerState> {
                 stats().getMeleeUpgrade().startMelee(this);
                 input().resetMelee();
                 return;
-            } else if (input().getProjectileCharge() > 0 && !input().getUseProjectile()) {
+            } else if (input().getUseProjectile()) {
                 stats().getBreathUpgrade().use(this, effectManager, animManager);
-                return;
             }
         }
 
@@ -127,13 +126,6 @@ public class Player extends Actor<PlayerState> {
                 setState(getState().nextState());
             }
         }
-
-//        if (input().getEvadeDash()) {
-//            input().setEvadeDash(false);
-//            if (input().upMove) setState(PlayerState.EVADE_UP);
-//            else if (input().downMove) setState(PlayerState.EVADE_DOWN);
-//            else setState(PlayerState.EVADE_HORIZONTAL);
-//        }
 
         PlayerState nextState = PlayerState.IDLE;
         if (isGrounded()) {
@@ -170,15 +162,15 @@ public class Player extends Actor<PlayerState> {
             }
         }
 
-        if (input().evade) {
+        if (input().evade && stats().getEvadeCD() <= 0) {
             nextState = PlayerState.EVADE;
         } else if (getState() == PlayerState.EVADE) {
             if (input().upMove) {
-                nextState = PlayerState.EVADE_UP;
+                nextState = PlayerState.SOAR;
             } else if (input().downMove) {
-                nextState = PlayerState.EVADE_DOWN;
+                nextState = PlayerState.DIVE;
             } else {
-                nextState = PlayerState.EVADE_HORIZONTAL;
+                nextState = PlayerState.GLIDE;
             }
         }
 
@@ -190,6 +182,15 @@ public class Player extends Actor<PlayerState> {
         else if (getState() == PlayerState.JUMP
             && (nextState == PlayerState.GLIDE_DIVE_TRANSITION || nextState == PlayerState.EVADE)) {
             setState(nextState);
+        }
+
+        if (getState() == PlayerState.ATTACK_GLIDE || getState() == PlayerState.ATTACK_DIVE || getState() == PlayerState.ATTACK_SOAR) {
+            float angle = getBody().getLinearVelocity().angleDeg();
+            if (angle > 90 && angle < 270) setSpriteDirection(-1);
+            else setSpriteDirection(1);
+            if (angle > 45 && angle < 135) state = PlayerState.ATTACK_SOAR;
+            else if (angle > 225 && angle < 315) state = PlayerState.ATTACK_DIVE;
+            else state = PlayerState.ATTACK_GLIDE;
         }
     }
 
@@ -215,7 +216,7 @@ public class Player extends Actor<PlayerState> {
                 gravityEnabled = false;
                 stats().chargeSoar(delta);
                 stats().chargeGlide(delta);
-                if (stats().getGlideCharge() > stats().glideChargeMin) input().setGlide(true);
+                if (stats().getGlideCharge() > stats().diveGlideMin) input().setGlide(true);
                 break;
             case SOAR:
             case GLIDE_SOAR_TRANSITION:
@@ -251,11 +252,24 @@ public class Player extends Actor<PlayerState> {
                 maxVel.x = stats().flyVelX;
                 accel.x = stats().flyAccX;
                 break;
-            case ATTACK_SOAR:
             case ATTACK_GLIDE:
+            case ATTACK_SOAR:
             case ATTACK_DIVE:
+                int turnDir = 1;
+                float turnAngle = input.getInputVector().angleDeg(getBody().getLinearVelocity());
+                if (turnAngle > 180) {
+                    turnAngle = 360 - turnAngle;
+                    turnDir = -1;
+                }
+                float clampAngle = 1;
+                turnAngle = Math.min(turnAngle, clampAngle) / clampAngle;
+
+                applyTurnForce(turnAngle * stats().glideAttackTurnAcc, turnDir);
+                applyWeightedForce(getBody().getLinearVelocity().setLength(stats().glideAttackAcc));
+
                 damping().set(0, 0);
                 accel.x = 0;
+                gravityEnabled = false;
                 break;
             case ATTACK_FORWARD1:
             case ATTACK_FORWARD2:
@@ -263,7 +277,7 @@ public class Player extends Actor<PlayerState> {
             case ATTACK_GROUND2:
             case ATTACK_UP:
             case ATTACK_DOWN:
-                damping().set(0, stats().glideDampingY);
+                damping().set(stats().flyDampingX, stats().glideDampingY);
                 accel.x = stats().flyAccX;
                 break;
         }
@@ -296,6 +310,10 @@ public class Player extends Actor<PlayerState> {
         switch(state) {
             case JUMP:
                 float jumpForce = stats().jumpImpulseAir;
+                if (stats().isAttackBoost()) {
+                    stats().setAttackBoost(false);
+                    jumpForce *= 1.5f;
+                }
                 if (input().numJumps == stats().getMaxJumps()) jumpForce = stats().jumpImpulseGround;
                 applyTimedImpulse(0, jumpForce - vel.y * 0.8f, 0.2f);
                 input().numJumps--;
@@ -310,6 +328,7 @@ public class Player extends Actor<PlayerState> {
                     applyWeightedImpulse(input().getInputDirection() * stats().glideImpulseX, 0);
                     applyTimedImpulse(0, stats().glideImpulseY, 0.3f);
                 }
+                if (stats().getGlideCharge() > stats().glideChargeMin) input().setGlide(true);
                 stats().setGlideCharge(stats().glideChargeBase);
                 break;
             case GLIDE_DIVE_TRANSITION:
@@ -333,6 +352,7 @@ public class Player extends Actor<PlayerState> {
             case ATTACK_GROUND2:
             case ATTACK_UP:
             case ATTACK_DOWN:
+                stats().setGlideCharge(stats().glideChargeBase);
             case ATTACK_GLIDE:
             case ATTACK_DIVE:
             case ATTACK_SOAR:
@@ -346,13 +366,8 @@ public class Player extends Actor<PlayerState> {
         if (stats().isEvading()) stats().setEvading(false);
         if (stats().isiFramesActive()) stats().setiFramesActive(false);
         if (getState() == PlayerState.EVADE) {
-            stats().getEvadeUpgrade().evadeEnd(this);
+            stats().getEvadeUpgrade().evadeEnd(this, effectManager, animManager);
         }
-    }
-
-    @Override
-    public void setState(PlayerState state) {
-        super.setState(state);
     }
 
     @Override
@@ -468,6 +483,8 @@ public class Player extends Actor<PlayerState> {
     public void debugDraw(Matrix4 projectionMatrix) {
         super.debugDraw(projectionMatrix);
         Utils.drawLine(getPosition(), getTargetPos(), 2, Color.BLUE, projectionMatrix);
+        Utils.drawLine(getPosition(), new Vector2(getPosition()).add(getBody().getLinearVelocity()), 2,
+            Color.YELLOW, projectionMatrix);
     }
 
     public PlayerInput input() {

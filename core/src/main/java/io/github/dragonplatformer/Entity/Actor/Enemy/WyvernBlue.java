@@ -8,7 +8,7 @@ import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Accelera
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
 
 public class WyvernBlue extends Enemy {
-    private final float idleWait = 1.5f;
+    private final float idleWait = 2.5f;
     private final float comboHits = 1;
 
     private ParticleEffect fireChargeEffect;

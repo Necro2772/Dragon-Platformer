@@ -25,7 +25,7 @@ public class PlayerInput {
     public PlayerInput() {}
 
     public void update(float delta) {
-        if (getUseProjectile()) projectileCharge += delta;
+        projectileCharge += delta;
     }
 
     public boolean isGliding() {
@@ -45,6 +45,13 @@ public class PlayerInput {
     public int getInputDirection() {
         if (!leftMove && !rightMove) return 0;
         return direction;
+    }
+
+    public Vector2 getInputVector() {
+        Vector2 input = new Vector2(getInputDirection(), 0);
+        if (upMove) input.y = 1;
+        else if (downMove) input.y = -1;
+        return input;
     }
 
     public void setLeftMove(boolean leftMove) {

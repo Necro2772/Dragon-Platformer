@@ -45,6 +45,8 @@ public class EffectManager {
     private final ParticleEffectPool projectileShootPool;
     private final ParticleEffectPool portalPool;
 
+    private final ParticleEffectPool glideChargePool;
+
     private final Array<PooledEffect> effects;
 
     public EffectManager(TextureAtlas atlas) {
@@ -76,6 +78,8 @@ public class EffectManager {
 
         windVortexPool = initPool("windvortex.p", atlas, 5, 10);
 
+        glideChargePool = initPool("glidecharge.p", atlas, 1, 2);
+
         glideAttackPool = initPool("glideattack.p", atlas, 1, 3);
         meleeHitPool = initPool("meleehit.p", atlas, 10, 20);
         enemyDeathPool = initPool("enemydeath.p", atlas, 5, 10);
@@ -101,6 +105,10 @@ public class EffectManager {
 
     public PooledEffect obtainPortal() {
         return obtainEffect(portalPool);
+    }
+
+    public PooledEffect obtainGlideCharge() {
+        return obtainEffect(glideChargePool);
     }
 
     public PooledEffect obtainWindVortex() {
