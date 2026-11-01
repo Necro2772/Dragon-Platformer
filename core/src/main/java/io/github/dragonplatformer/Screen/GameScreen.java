@@ -168,7 +168,7 @@ public class GameScreen implements Screen {
                 enemiesRemaining++;
                 switch (type) {
                     case "wyvern":
-                        new Wyvern(posx, posy, world, this, effectManager, animManager);
+                        new WyvernOrange(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "wyvernblue":
                         new WyvernBlue(posx, posy, world, this, effectManager, animManager);

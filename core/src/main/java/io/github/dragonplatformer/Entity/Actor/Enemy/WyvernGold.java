@@ -7,72 +7,19 @@ import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.BouncingFireball;
 import io.github.dragonplatformer.Screen.GameScreen;
 
-public class WyvernGold extends Enemy {
-    private final float idleWait = 1.5f;
-    private float attackTimer = (float) (idleWait * (1 + Math.random()));
-
-    private ParticleEffect fireChargeEffect;
-
+public class WyvernGold extends Wyvern {
     public WyvernGold(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_GOLD);
-        setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
-        init();
-        stats().setMaxHealth(3);
-        stats().setCrystalLoot(2);
-        stats().setAggroRange(50);
-        stats().walkSpeed = 2;
-        stats().runSpeed = 4;
-
-        setFlying(true);
+        super(x, y, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_GOLD);
+        stats().setAttackMaxCD(1.5f);
     }
 
     @Override
-    public void act(float delta) {
-        super.act(delta);
-        if (getState() == EnemyState.DEATH) return;
-        if (stats().getHitTimer() >= 0) return;
-        attackTimer -= delta;
-
-        switch (getState()) {
-            case IDLE:
-                if (stats().getComboCount() < 1) {
-                    setState(EnemyState.ATTACK);
-                } else if (attackTimer < 0 && stats().isPlayerInRange()) {
-                    stats().resetComboCount();
-                    setState(EnemyState.ATTACK);
-                }
-                break;
-            case ATTACK:
-                fireChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
-                break;
-        }
+    public ParticleEffect getProjectileChargeEffect() {
+        return effectManager.obtainChargeFireGold();
     }
 
     @Override
-    public void beginState() {
-        super.beginState();
-        switch (getState()) {
-            case IDLE:
-                break;
-            case ATTACK:
-                stats().incrementComboCount();
-                fireChargeEffect = effectManager.obtainChargeFireGold();
-                fireChargeEffect.start();
-                fireChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
-                break;
-        }
-    }
-
-    @Override
-    protected void onAnimEvent(AnimationEvent animEvent) {
-        super.onAnimEvent(animEvent);
-        if (animEvent.event == AnimationEventKey.hitframe) {
-            fireChargeEffect.allowCompletion();
-            attack();
-        }
-    }
-
-    private void attack() {
+    public void attack() {
         // Reflective, yellow/white
         new BouncingFireball(
             1, 5, 1, getBody().getPosition().x,
@@ -80,13 +27,5 @@ public class WyvernGold extends Enemy {
             stats().getPlayerPos(),
             effectManager, animManager, false, getBody().getWorld()
         );
-    }
-
-
-
-    @Override
-    public void death() {
-        super.death();
-        if (fireChargeEffect != null) fireChargeEffect.allowCompletion();
     }
 }

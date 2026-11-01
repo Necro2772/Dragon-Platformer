@@ -24,7 +24,7 @@ public class Lizard extends Enemy {
     public void act(float delta) {
         super.act(delta);
 
-        if (stats().isPlayerSighted() && stats().getAttackOnCD()) {
+        if (stats().isPlayerSighted() && stats().getAttackOffCD()) {
             setState(EnemyState.ATTACK);
             stats().resetAttackCD();
         }

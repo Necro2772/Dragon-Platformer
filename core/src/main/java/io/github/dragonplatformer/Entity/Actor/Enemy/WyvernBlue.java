@@ -5,75 +5,21 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.AcceleratingFireball;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
 import io.github.dragonplatformer.Screen.GameScreen;
 
-public class WyvernBlue extends Enemy {
-    private final float idleWait = 2.5f;
-    private float attackTimer = (float) (idleWait * (1 + Math.random()));
-
-    private ParticleEffect fireChargeEffect;
-
+public class WyvernBlue extends Wyvern {
     public WyvernBlue(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_BLUE);
-        setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
-        init();
-        stats().setMaxHealth(3);
-        stats().setCrystalLoot(2);
-        stats().setAggroRange(50);
-        stats().walkSpeed = 2;
-        stats().runSpeed = 4;
-
-        setFlying(true);
+        super(x, y, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_BLUE);
+        stats().setAttackMaxCD(2.5f);
     }
 
     @Override
-    public void act(float delta) {
-        super.act(delta);
-        if (getState() == EnemyState.DEATH) return;
-        if (stats().getHitTimer() >= 0) return;
-        attackTimer -= delta;
-
-        switch (getState()) {
-            case IDLE:
-                if (stats().getComboCount() < 1) {
-                    setState(EnemyState.ATTACK);
-                } else if (attackTimer < 0 && stats().isPlayerInRange()) {
-                    stats().resetComboCount();
-                    setState(EnemyState.ATTACK);
-                }
-                break;
-            case ATTACK:
-                fireChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
-                break;
-        }
+    public ParticleEffect getProjectileChargeEffect() {
+        return effectManager.obtainChargeFireBlue();
     }
 
     @Override
-    public void beginState() {
-        super.beginState();
-        switch (getState()) {
-            case IDLE:
-                break;
-            case ATTACK:
-                stats().incrementComboCount();
-                fireChargeEffect = effectManager.obtainChargeFireBlue();
-                fireChargeEffect.start();
-                fireChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
-                break;
-        }
-    }
-
-    @Override
-    protected void onAnimEvent(AnimationEvent animEvent) {
-        super.onAnimEvent(animEvent);
-        if (animEvent.event == AnimationEventKey.hitframe) {
-            fireChargeEffect.allowCompletion();
-            attack();
-        }
-    }
-
-    private void attack() {
+    public void attack() {
         // Accelerating, blue
         new AcceleratingFireball(
             1, 5, 1, getBody().getPosition().x,
@@ -81,13 +27,5 @@ public class WyvernBlue extends Enemy {
             stats().getPlayerPos(), stats().getPlayerVel(),
             effectManager, animManager, false, getBody().getWorld()
         );
-    }
-
-
-
-    @Override
-    public void death() {
-        super.death();
-        if (fireChargeEffect != null) fireChargeEffect.allowCompletion();
     }
 }

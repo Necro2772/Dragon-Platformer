@@ -2,19 +2,18 @@ package io.github.dragonplatformer.Entity.Actor.Enemy;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.*;
 import io.github.dragonplatformer.Screen.GameScreen;
 
-public class Wyvern extends Enemy {
-    private final float idleWait = 2f;
-    private float attackTimer = (float) (idleWait * (1 + Math.random()));
+public abstract class Wyvern extends Enemy {
+    private ParticleEffect projectileChargeEffect;
 
-    private ParticleEffect fireChargeEffect;
-
-    public Wyvern(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN);
+    public Wyvern(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager,
+                  AnimationKey animKey) {
+        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, animKey);
         setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
         init();
         stats().setMaxHealth(3);
@@ -22,6 +21,7 @@ public class Wyvern extends Enemy {
         stats().setAggroRange(50);
         stats().walkSpeed = 2;
         stats().runSpeed = 4;
+        stats().setAttackMaxCD(2f);
 
         setFlying(true);
     }
@@ -30,20 +30,19 @@ public class Wyvern extends Enemy {
     public void act(float delta) {
         super.act(delta);
         if (getState() == EnemyState.DEATH) return;
-        if (stats().getHitTimer() >= 0) return;
-        attackTimer -= delta;
 
         switch (getState()) {
             case IDLE:
                 if (stats().getComboCount() < 1) {
                     setState(EnemyState.ATTACK);
-                } else if (attackTimer < 0 && stats().isPlayerInRange()) {
+                } else if (stats().getAttackOffCD() && stats().isPlayerInRange()) {
                     stats().resetComboCount();
                     setState(EnemyState.ATTACK);
+                    stats().resetAttackCD();
                 }
                 break;
             case ATTACK:
-                fireChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
+                projectileChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
                 break;
         }
     }
@@ -56,9 +55,9 @@ public class Wyvern extends Enemy {
                 break;
             case ATTACK:
                 stats().incrementComboCount();
-                fireChargeEffect = effectManager.obtainChargeFire();
-                fireChargeEffect.start();
-                fireChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
+                projectileChargeEffect = getProjectileChargeEffect();
+                projectileChargeEffect.start();
+                projectileChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
                 break;
         }
     }
@@ -67,26 +66,30 @@ public class Wyvern extends Enemy {
     protected void onAnimEvent(AnimationEvent animEvent) {
         super.onAnimEvent(animEvent);
         if (animEvent.event == AnimationEventKey.hitframe) {
-            fireChargeEffect.allowCompletion();
+            projectileChargeEffect.allowCompletion();
             attack();
         }
     }
 
-    private void attack() {
-        // Linear, orange
-        new Fireball(
-            1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 0.8f,
-            new Vector2(stats().getPlayerPos()),
-            effectManager, animManager, false, getBody().getWorld()
-        );
+    @Override
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
+        boolean result = super.damage(attackDamage, attackOrigin, knockback, entityFixture);
+        if (result) {
+            if (getState() == EnemyState.ATTACK) {
+                setState(EnemyState.IDLE);
+                projectileChargeEffect.allowCompletion();
+            }
+        }
+        return result;
     }
-
-
 
     @Override
     public void death() {
         super.death();
-        if (fireChargeEffect != null) fireChargeEffect.allowCompletion();
+        if (projectileChargeEffect != null) projectileChargeEffect.allowCompletion();
     }
+
+    public abstract ParticleEffect getProjectileChargeEffect();
+
+    public abstract void attack();
 }
