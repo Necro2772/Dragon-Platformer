@@ -11,6 +11,7 @@ import io.github.dragonplatformer.Entity.Effect.Loot.Crystal;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
 import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 import java.util.ArrayList;
 
@@ -25,10 +26,10 @@ public abstract class Enemy extends Actor<EnemyState> {
     private int nearbyEnemySensorIndex = -1;
     private final FixtureDef nearbyEnemySensorDef;
 
-    public Enemy(float x, float y, float width, float height, World world, EffectManager effectManager,
+    public Enemy(float x, float y, float width, float height, World world, GameScreen screen, EffectManager effectManager,
                  AnimationManager animManager, AnimationKey animKey) {
         super(x, y, width, height, animManager.getEnemyAnims(animKey), animManager.getEnemyAnimEvents(animKey),
-            effectManager, animManager, world);
+            world, screen, effectManager, animManager);
         setAsEnemy();
         this.setStats(new EnemyStats());
 
@@ -186,6 +187,7 @@ public abstract class Enemy extends Actor<EnemyState> {
         }
         new EnemyDeathVisual(getBody().getPosition().x, getBody().getPosition().y, effectManager, animManager, getBody().getWorld());
         destroy();
+        screen.enemyDeath();
     }
 
     @Override

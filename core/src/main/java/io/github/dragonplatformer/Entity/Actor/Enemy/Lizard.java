@@ -7,11 +7,12 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
 import io.github.dragonplatformer.Entity.EffectManager;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class Lizard extends Enemy {
 
-    public Lizard(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1.5f, 1.5f, world, effectManager, animManager, AnimationKey.ENEMY_LIZARD);
+    public Lizard(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_LIZARD);
         init();
         stats().setMaxHealth(3);
         stats().setAttackCD(2);

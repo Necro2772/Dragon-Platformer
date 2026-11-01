@@ -14,6 +14,7 @@ public class Portal extends Effect {
     public final String destination;
     public final GameScreen screen;
     private ParticleEffect effect;
+    private boolean active = false;
 
     public Portal(float x, float y, float width, float height, EffectManager effectManager,
                   AnimationManager animManager, World world, String destination, GameScreen screen) {
@@ -33,17 +34,34 @@ public class Portal extends Effect {
         collisionRec.dispose();
         init();
 
-        effect = effectManager.obtainPortal();
-        effect.setPosition(getPosition().x, getPosition().y);
+    }
+
+    public void setActive(boolean active) {
+        if (this.active == active) return;
+        this.active = active;
+        if (active) {
+            effect = effectManager.obtainPortal();
+            effect.setPosition(getPosition().x, getPosition().y);
+        } else {
+            effect.allowCompletion();
+            effect = null;
+        }
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     @Override
     public void act(float delta) {
-        effect.setPosition(getPosition().x, getPosition().y);
+        if (effect != null) {
+            effect.setPosition(getPosition().x, getPosition().y);
+        }
     }
 
     @Override
     public void beginContact(Fixture entityFixture, Fixture contactFixture) {
+        if (!isActive()) return;
         if (contactFixture.getBody().getUserData() instanceof Player) {
             screen.changeLevel(destination);
         }
@@ -57,6 +75,8 @@ public class Portal extends Effect {
     @Override
     public void destroy() {
         super.destroy();
-        effect.allowCompletion();
+        if (effect != null) {
+            effect.allowCompletion();
+        }
     }
 }

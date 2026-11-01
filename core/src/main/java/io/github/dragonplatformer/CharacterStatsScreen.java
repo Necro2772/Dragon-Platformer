@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
@@ -58,7 +57,7 @@ public class CharacterStatsScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        game.currentScreen.draw(delta);
+        game.gameScreen.draw(delta);
         uiStage.act(delta);
         uiStage.draw();
     }
@@ -67,7 +66,7 @@ public class CharacterStatsScreen implements Screen {
     public void resize(int width, int height) {
         uiStage.getViewport().update(width, height, true);
         game.viewport.update(width, height);
-        game.currentScreen.resize(width, height);
+        game.gameScreen.resize(width, height);
     }
 
     @Override

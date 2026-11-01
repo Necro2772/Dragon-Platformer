@@ -6,6 +6,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
 import io.github.dragonplatformer.Entity.EffectManager;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class WyvernMelee extends Enemy {
     private final float idleWait;
@@ -13,8 +14,8 @@ public class WyvernMelee extends Enemy {
     private final float attackWait;
     private final Vector2 attackTarget;
 
-    public WyvernMelee(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 2, 2, world, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
+    public WyvernMelee(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 2, 2, world, screen, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
         setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
         setDisperseDist(6);
         init();

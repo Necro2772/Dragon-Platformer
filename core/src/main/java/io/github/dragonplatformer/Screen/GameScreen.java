@@ -67,6 +67,9 @@ public class GameScreen implements Screen {
     private float cameraInterpolationTime = 0;
     private float gameTime = 0;
 
+    private int enemiesRemaining;
+    private ArrayList<Portal> portalList = new ArrayList<>();
+
     // Physics Rendering
     private float timeAccumulator = 0;
 
@@ -124,6 +127,7 @@ public class GameScreen implements Screen {
         float playerx = 1;
         float playery = 1;
         MapObjects flags = this.map.getLayers().get("Flags").getObjects();
+        if (!portalList.isEmpty()) portalList.clear();
         for (int i = 0; i < flags.getCount(); i++) {
             if (flags.get(i).getProperties().containsKey("stageenter")) {
                 playerx = (float) flags.get(i).getProperties().get("x") * tiledMapRenderer.getUnitScale();
@@ -135,7 +139,9 @@ public class GameScreen implements Screen {
                 float height = (Float) properties.get("height") * tiledMapRenderer.getUnitScale();
                 float x = (Float) properties.get("x") * tiledMapRenderer.getUnitScale() + width / 2;
                 float y = (Float) properties.get("y") * tiledMapRenderer.getUnitScale() + height / 2;
-                new Portal(x, y, width, height, effectManager, animManager, world, (String) properties.get("stageexit"), this);
+                portalList.add(new Portal(
+                    x, y, width, height, effectManager, animManager, world, (String) properties.get("stageexit"), this
+                ));
             }
         }
         player = new Player(playerx, playery, game.playerStats, world, this, effectManager, animManager);
@@ -151,6 +157,7 @@ public class GameScreen implements Screen {
     }
 
     private void loadTilemapData() {
+        enemiesRemaining = 0;
         if (map.getLayers().get("Enemies") != null) {
             MapObjects enemies = this.map.getLayers().get("Enemies").getObjects();
             for (int i = 0; i < enemies.getCount(); i++) {
@@ -158,36 +165,43 @@ public class GameScreen implements Screen {
                 float posx = (float) enemy.getProperties().get("x") * tiledMapRenderer.getUnitScale();
                 float posy = (float) enemy.getProperties().get("y") * tiledMapRenderer.getUnitScale();
                 String type = (String) enemy.getProperties().get("type");
+                enemiesRemaining++;
                 switch (type) {
                     case "wyvern":
-                        new Wyvern(posx, posy, world, effectManager, animManager);
+                        new Wyvern(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "wyvernblue":
-                        new WyvernBlue(posx, posy, world, effectManager, animManager);
+                        new WyvernBlue(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "wyvernpurple":
-                        new WyvernPurple(posx, posy, world, effectManager, animManager);
+                        new WyvernPurple(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "wyverngold":
-                        new WyvernGold(posx, posy, world, effectManager, animManager);
+                        new WyvernGold(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "gargoyle":
-                        new Gargoyle(posx, posy, world, effectManager, animManager);
+                        new Gargoyle(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "lizard":
-                        new Lizard(posx, posy, world, effectManager, animManager);
+                        new Lizard(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "bat":
-                        new Bat(posx, posy, world, effectManager, animManager);
+                        new Bat(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "spikylizard":
-                        new SpikyLizard(posx, posy, world, effectManager, animManager);
+                        new SpikyLizard(posx, posy, world, this, effectManager, animManager);
                         break;
                     case "manticore":
-                        new Manticore(posx, posy, world, effectManager, animManager);
+                        new Manticore(posx, posy, world, this, effectManager, animManager);
+                        break;
+                    default:
+                        System.err.println("Error loading enemy, cannot recognize type: " + type);
+                        enemiesRemaining--;
                 }
             }
         }
+        if (enemiesRemaining == 0) activatePortals();
+
         MapObjects collisionObjects = this.map.getLayers().get("Collision").getObjects();
         for (int i = 0; i < collisionObjects.getCount(); i++) {
             MapObject object = collisionObjects.get(i);
@@ -412,6 +426,17 @@ public class GameScreen implements Screen {
             timeAccumulator -= timeStep;
         }
         world.clearForces();
+    }
+
+    public void enemyDeath() {
+        enemiesRemaining--;
+        if (enemiesRemaining <= 0) {
+            activatePortals();
+        }
+    }
+
+    private void activatePortals() {
+        portalList.forEach(portal -> portal.setActive(true));
     }
 
     public void changeLevel(String level) {

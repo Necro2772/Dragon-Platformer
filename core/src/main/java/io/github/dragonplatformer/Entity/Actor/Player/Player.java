@@ -18,7 +18,6 @@ import io.github.dragonplatformer.Screen.GameScreen;
 import io.github.dragonplatformer.Utils;
 
 public class Player extends Actor<PlayerState> {
-    private final GameScreen screen;
     public final PlayerInput input = new PlayerInput();
     private final int itemPickupFixtureIndex;
 //    private final int evadeFixtureIndex;
@@ -30,8 +29,7 @@ public class Player extends Actor<PlayerState> {
 
     public Player(float x, float y, PlayerStats stats, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
         super(x, y, 2, 2, animManager.getPlayerAnimations(), animManager.getPlayerAnimEvents(),
-            effectManager, animManager, world);
-        this.screen = screen;
+            world, screen, effectManager, animManager);
 
         setAsPlayer();
         setHitboxShapeCircle(0.6f);

@@ -6,15 +6,16 @@ import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.AcceleratingFireball;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class WyvernBlue extends Enemy {
     private final float idleWait = 2.5f;
-    private final float comboHits = 1;
+    private float attackTimer = (float) (idleWait * (1 + Math.random()));
 
     private ParticleEffect fireChargeEffect;
 
-    public WyvernBlue(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1.5f, 1.5f, world, effectManager, animManager, AnimationKey.ENEMY_WYVERN_BLUE);
+    public WyvernBlue(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_BLUE);
         setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
         init();
         stats().setMaxHealth(3);
@@ -30,12 +31,14 @@ public class WyvernBlue extends Enemy {
     public void act(float delta) {
         super.act(delta);
         if (getState() == EnemyState.DEATH) return;
+        if (stats().getHitTimer() >= 0) return;
+        attackTimer -= delta;
 
         switch (getState()) {
             case IDLE:
-                if (stats().getComboCount() < comboHits) {
+                if (stats().getComboCount() < 1) {
                     setState(EnemyState.ATTACK);
-                } else if (getStateTime() > idleWait && stats().isPlayerInRange()) {
+                } else if (attackTimer < 0 && stats().isPlayerInRange()) {
                     stats().resetComboCount();
                     setState(EnemyState.ATTACK);
                 }

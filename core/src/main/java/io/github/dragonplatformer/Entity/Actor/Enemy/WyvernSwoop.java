@@ -7,13 +7,14 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class WyvernSwoop extends Enemy {
     private final float idleWait = 5f + (float) Math.random() * 3;
     private final float attackExpire = 4f;
 
-    public WyvernSwoop(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 2, 2, world, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
+    public WyvernSwoop(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 2, 2, world, screen, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
         setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
         setDisperseDist(2);
         init();

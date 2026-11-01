@@ -6,12 +6,13 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.Slash;
 import io.github.dragonplatformer.Entity.EffectManager;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class SpikyLizard extends Enemy {
     private float attackCD = 0;
 
-    public SpikyLizard(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 4, 4, world, effectManager, animManager, AnimationKey.ENEMY_SPIKYLIZARD);
+    public SpikyLizard(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 4, 4, world, screen, effectManager, animManager, AnimationKey.ENEMY_SPIKYLIZARD);
         //setHitboxShape(new Vector2(2, 2));
         setPlayerSensorShape(new Vector2(16, 8));
         init();

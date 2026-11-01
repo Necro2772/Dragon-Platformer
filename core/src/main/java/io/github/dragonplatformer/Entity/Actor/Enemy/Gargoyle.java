@@ -8,14 +8,15 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class Gargoyle extends Enemy {
     private final float idleWait;
     private final float attackDelay;
     private final Vector2 attackTarget;
 
-    public Gargoyle(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 3, 3, world, effectManager, animManager, AnimationKey.ENEMY_GARGOYLE);
+    public Gargoyle(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 3, 3, world, screen, effectManager, animManager, AnimationKey.ENEMY_GARGOYLE);
         setPlayerSensorShape(new Vector2(10, 15), new Vector2(0, 0));
         setDisperseDist(8);
         setNearbyEnemyGroupIndex(GameContactListener.FilterGroup.ENEMYLARGE.getBit());

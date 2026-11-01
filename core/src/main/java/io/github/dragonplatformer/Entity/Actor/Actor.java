@@ -4,11 +4,13 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 import java.util.List;
 import java.util.Map;
 
 public abstract class Actor<T extends EntityState> extends Entity<T> {
+    protected final GameScreen screen;
     private final FixtureDef bodyFixtureDef;
     private final FixtureDef hitboxDef;
     private int jumpSensorIndex = -1;
@@ -24,8 +26,8 @@ public abstract class Actor<T extends EntityState> extends Entity<T> {
     private boolean bufferLand = false;
 
     public Actor(float x, float y, float width, float height, Map<T, AnimationWrapper> anims,
-                 Map<T, List<AnimationEvent>> animEvents, EffectManager effectManager, AnimationManager animManager,
-                 World world) {
+                 Map<T, List<AnimationEvent>> animEvents, World world, GameScreen screen,
+                 EffectManager effectManager, AnimationManager animManager) {
         super(x, y, width, height, anims, animEvents, effectManager, animManager, world);
         bodyFixtureDef = new FixtureDef();
         bodyFixtureDef.density = 0.5f;
@@ -34,6 +36,7 @@ public abstract class Actor<T extends EntityState> extends Entity<T> {
         hitboxSize = new Vector2(width/2, height/2);
         hitboxDef = new FixtureDef();
         hitboxDef.isSensor = true;
+        this.screen = screen;
     }
 
     @Override

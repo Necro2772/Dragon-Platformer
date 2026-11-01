@@ -21,7 +21,7 @@ public class Main extends Game {
     public AssetManager manager;
     public LoadScreen currentLevel;
     public CharacterStatsScreen statsScreen;
-    public GameScreen currentScreen;
+    public GameScreen gameScreen;
     public PlayerStats playerStats;
     public Area currentArea;
 
@@ -68,7 +68,13 @@ public class Main extends Game {
     }
 
     public void loadNextLevel() {
-        currentLevel = new LoadScreen(this, currentArea.nextLevel());
+        if (currentArea.isLastFloor()) {
+            currentArea.loadLevel(AreaID.HUB);
+            playerStats.setHealth(playerStats.getMaxHealth());
+            currentLevel = new LoadScreen(this, currentArea.getLevel());
+        } else {
+            currentLevel = new LoadScreen(this, currentArea.nextLevel());
+        }
         this.setScreen(currentLevel);
     }
 
@@ -78,14 +84,14 @@ public class Main extends Game {
         loadNewArea(AreaID.HUB);
     }
 
-    public void openStats(GameScreen currentScreen) {
+    public void openStats(GameScreen gameScreen) {
         if (statsScreen == null) statsScreen = new CharacterStatsScreen(this);
-        this.currentScreen = currentScreen;
+        this.gameScreen = gameScreen;
         this.setScreen(statsScreen);
     }
 
     public void closeStats() {
-        this.setScreen(currentScreen);
+        this.setScreen(gameScreen);
     }
 
     @Override

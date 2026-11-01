@@ -5,14 +5,15 @@ import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.EffectManager;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class Bat extends Enemy {
     private float waitTime;
     private final float playerDist;
     private Vector2 attackDirection;
 
-    public Bat(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1f, 1f, world, effectManager, animManager, AnimationKey.ENEMY_BAT);
+    public Bat(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 1f, 1f, world, screen, effectManager, animManager, AnimationKey.ENEMY_BAT);
         setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
         init();
         stats().setMaxHealth(1);

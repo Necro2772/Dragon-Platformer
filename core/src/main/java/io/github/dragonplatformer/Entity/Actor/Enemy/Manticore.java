@@ -7,6 +7,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
 import io.github.dragonplatformer.Entity.EffectManager;
+import io.github.dragonplatformer.Screen.GameScreen;
 
 public class Manticore extends Enemy {
     private Vector2 target;
@@ -16,8 +17,8 @@ public class Manticore extends Enemy {
     private float pounceChargeTime;
     private float pounceDuration;
     private float projectileChargeTime;
-    public Manticore(float x, float y, World world, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 6, 6, world, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
+    public Manticore(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
+        super(x, y, 6, 6, world, screen, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
         //setHitboxShape(new Vector2(2, 2), new Vector2(1, 0));
         setPlayerSensorShape(new Vector2(30, 20));
         stats().setAggroRange(100);
