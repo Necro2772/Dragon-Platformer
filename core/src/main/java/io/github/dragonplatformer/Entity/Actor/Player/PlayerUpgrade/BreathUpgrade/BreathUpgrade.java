@@ -6,19 +6,21 @@ import io.github.dragonplatformer.Entity.Actor.Player.DragonElement;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.PlayerUpgrade;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.ExplosiveFireball;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.VisualEffect.ProjectileShootVisual;
 import io.github.dragonplatformer.Entity.EffectManager;
 
 public abstract class BreathUpgrade extends PlayerUpgrade {
     ParticleEffect cdEffect;
+    public BreathUpgrade() {
+        super();
+    }
     public BreathUpgrade(DragonElement element, int rarity) {
         super(element, rarity);
     }
 
     public Vector2 getBreathStartPos(Player player) {
         return new Vector2(
-            player.getBody().getPosition().x + player.getSpriteDirection() * 2,
+            player.getBody().getPosition().x + player.getSpriteDirection(),
             player.getBody().getPosition().y - 0.25f
         );
     }
@@ -26,36 +28,26 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
     @Override
     public void act(float delta, Player player, EffectManager effectManager, AnimationManager animManager) {
         super.act(delta, player, effectManager, animManager);
-        if (player.input.getProjectileCharge() < getCD()) {
-            Vector2 pos = getBreathStartPos(player);
-            //float angle = new Vector2(player.getTargetPos()).sub(player.getPosition()).angleDeg();
-            if (cdEffect == null) {
-                cdEffect = getCDParticle(effectManager);
-                if (cdEffect == null) return;
-                cdEffect.setPosition(pos.x, pos.y);
-                cdEffect.start();
-            }
+        Vector2 pos = getBreathStartPos(player);
+        if (cdEffect != null) {
             cdEffect.setPosition(pos.x, pos.y);
-//            for (ParticleEmitter emitter : cdEffect.getEmitters()) {
-//                emitter.getAngle().setHigh(angle);
-//            }
-        } else {
-            if (cdEffect != null) {
+            if (player.input.getProjectileCharge() >= getCD()) {
                 cdEffect.allowCompletion();
-                cdEffect = null;
             }
         }
     }
 
     @Override
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
-        Vector2 pos = new Vector2(
-            player.getBody().getPosition().x + player.getSpriteDirection() * 2,
-            player.getBody().getPosition().y - 0.25f
-        );
+        Vector2 pos = getBreathStartPos(player);
         float charge = player.input().getProjectileCharge();
         if (charge > getCD()) {
             useCharged(player, effectManager, animManager);
+            if (cdEffect != null) cdEffect.allowCompletion();
+            cdEffect = getCDParticle(effectManager);
+            cdEffect.setPosition(pos.x, pos.y);
+            cdEffect.start();
+
             player.applyWeightedImpulse(player.getPosition().sub(player.getTargetPos())
                 .setLength(getRecoil(player)));
             new ProjectileShootVisual(pos.x - player.getSpriteDirection(), pos.y,
@@ -68,15 +60,17 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
         }
     }
 
+    protected ParticleEffect getCDParticle(EffectManager effectManager) {
+        return effectManager.obtainPlayerSmoke();
+    }
+
+    protected float getRecoil(Player player) {
+        return player.stats().fireballLargeRecoil;
+    }
+
     protected abstract void useCharged(Player player, EffectManager effectManager, AnimationManager animManager);
 
     protected abstract void useUncharged(float charge, Player player, EffectManager effectManager, AnimationManager animationManager);
 
-    protected abstract float getRecoil(Player player);
-
     protected abstract float getCD();
-
-    protected ParticleEffect getCDParticle(EffectManager effectManager) {
-        return null;
-    }
 }

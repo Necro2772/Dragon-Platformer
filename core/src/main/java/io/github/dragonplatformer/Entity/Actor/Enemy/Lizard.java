@@ -15,7 +15,7 @@ public class Lizard extends Enemy {
         super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_LIZARD);
         init();
         stats().setMaxHealth(3);
-        stats().setAttackCD(2);
+        stats().setAttackCurrentCD(2);
         stats().setProjectileSpd(12);
         stats().setCrystalLoot(3);
     }

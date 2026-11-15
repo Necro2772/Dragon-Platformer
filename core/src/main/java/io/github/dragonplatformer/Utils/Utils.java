@@ -1,4 +1,4 @@
-package io.github.dragonplatformer;
+package io.github.dragonplatformer.Utils;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;

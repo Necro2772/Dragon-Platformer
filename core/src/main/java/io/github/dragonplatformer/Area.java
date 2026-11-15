@@ -1,5 +1,7 @@
 package io.github.dragonplatformer;
 
+import java.util.ArrayList;
+
 public class Area {
     public AreaID currentAreaID;
     public int currentFloor;
@@ -18,8 +20,9 @@ public class Area {
                 break;
             case CAVE:
                 floorList = new String[] {
-                    getPath("cave-1"),
-                    getPath("cave-2")
+                    getPath("cave-3"),
+                    getPath("cave-2"),
+                    getPath("cave-1")
                 };
                 break;
             default:

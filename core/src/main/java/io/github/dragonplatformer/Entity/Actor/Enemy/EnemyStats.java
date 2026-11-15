@@ -9,8 +9,8 @@ import java.util.List;
 
 public class EnemyStats extends ActorStats {
     private float hitTimer = 0;
-    private float attackCD = 0;
-    private float attackMaxCD;
+    private float attackCurrentCD;
+    private float attackCD;
     private float attackMinStunDelay;
     private float projectileSpd;
     private boolean playerSighted;
@@ -36,7 +36,7 @@ public class EnemyStats extends ActorStats {
     protected EnemyStats() {
         super();
         activeAttackEffects = new ArrayList<>();
-        setAttackMaxCD(0);
+        setAttackCD(0);
         setProjectileSpd(0);
         setPlayerSighted(false);
         setPlayerPos(new Vector2(0, 0));
@@ -45,16 +45,16 @@ public class EnemyStats extends ActorStats {
         setStunOnHit(true);
         setCrystalLoot(0);
         resetComboCount();
-        setDisperseForce(20);
+        setDisperseForce(40);
         setMinDst2(36);
         setMaxDst2(100);
-        attackMinStunDelay = 0.5f;
+        attackMinStunDelay = 0f;
     }
 
     public void update(float delta) {
         super.update(delta);
-        if (getHitTimer() > 0) setHitTimer(getHitTimer() - delta);
-        if (getHitTimer() <= 0 && getAttackCD() > 0) setAttackCD(getAttackCD() - delta);
+        if (hitTimer > 0) hitTimer -= delta;
+        if (hitTimer <= 0 && attackCurrentCD > 0) attackCurrentCD -= delta;
     }
 
     public void setAttackMinStunDelay(float attackMinStunDelay) {
@@ -62,11 +62,11 @@ public class EnemyStats extends ActorStats {
     }
 
     public void resetAttackCD() {
-        setAttackCD(getAttackMaxCD());
+        setAttackCurrentCD(getAttackCD());
     }
 
     public boolean getAttackOffCD() {
-        return getAttackCD() <= 0;
+        return getAttackCurrentCD() <= 0;
     }
 
     public float getHitTimer() {
@@ -75,11 +75,19 @@ public class EnemyStats extends ActorStats {
 
     public void setHitTimer(float hitTimer) {
         this.hitTimer = hitTimer;
-        attackCD = Math.max(attackCD, attackMinStunDelay);
+        attackCurrentCD = Math.max(attackCurrentCD, attackMinStunDelay);
     }
 
     public float getProjectileSpd() {
         return projectileSpd;
+    }
+
+    public float getAttackCurrentCD() {
+        return attackCurrentCD;
+    }
+
+    public void setAttackCurrentCD(float attackCurrentCD) {
+        this.attackCurrentCD = attackCurrentCD;
     }
 
     public float getAttackCD() {
@@ -88,15 +96,7 @@ public class EnemyStats extends ActorStats {
 
     public void setAttackCD(float attackCD) {
         this.attackCD = attackCD;
-    }
-
-    public float getAttackMaxCD() {
-        return attackMaxCD;
-    }
-
-    public void setAttackMaxCD(float attackMaxCD) {
-        this.attackMaxCD = attackMaxCD;
-        setAttackCD((float) (attackMaxCD * (1 + Math.random())));
+        setAttackCurrentCD((float) (attackCD * (0.5f + Math.random())));
     }
 
     public void setProjectileSpd(float projectileSpd) {

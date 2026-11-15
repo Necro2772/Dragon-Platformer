@@ -15,7 +15,7 @@ import io.github.dragonplatformer.Entity.Effect.Loot.LootType;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Screen.GameContactListener;
 import io.github.dragonplatformer.Screen.GameScreen;
-import io.github.dragonplatformer.Utils;
+import io.github.dragonplatformer.Utils.Utils;
 
 public class Player extends Actor<PlayerState> {
     public final PlayerInput input = new PlayerInput();
@@ -160,7 +160,7 @@ public class Player extends Actor<PlayerState> {
             }
         }
 
-        if (input().evade && stats().getEvadeCD() <= 0) {
+        if ((input().evade && stats().getEvadeCD() <= 0) || (getState() == PlayerState.EVADE && getStateTime() < stats().evadeStartLag)) {
             nextState = PlayerState.EVADE;
         } else if (getState() == PlayerState.EVADE) {
             if (input().upMove) {
@@ -213,7 +213,7 @@ public class Player extends Actor<PlayerState> {
                 accel.set(stats().diveAccX, stats().diveAccY);
                 gravityEnabled = false;
                 stats().chargeSoar(delta);
-                stats().chargeGlide(delta);
+                stats().setGlideCharge(stats().getGlideCharge() + delta);
                 if (stats().getGlideCharge() > stats().diveGlideMin) input().setGlide(true);
                 break;
             case SOAR:
@@ -223,7 +223,7 @@ public class Player extends Actor<PlayerState> {
                 accel.set(stats().diveAccX, stats().soarAccY);
                 gravityEnabled = false;
                 if (vel.y >= 0) stats().chargeSoar(-delta);
-                if (stats().getSoarCharge() <= 0) stats().chargeGlide(-delta);
+                if (stats().getSoarCharge() <= 0) input().setGlide(false);
                 break;
             case GLIDE:
             case DIVE_GLIDE_TRANSITION:
@@ -232,8 +232,8 @@ public class Player extends Actor<PlayerState> {
                 maxVel.set(stats().glideVelX, stats().glideVelY);
                 accel.set(stats().glideAccX, stats().glideAccY);
                 damping().y = stats().glideDampingY;
-                if (Math.abs(vel.x) + Math.abs(vel.y) < stats().glideVelX * 0.8f || input().getInputDirection() == 0) {
-                    stats().chargeGlide(-delta * 2);
+                if (input().getInputDirection() * getBody().getLinearVelocity().x <= 0) {
+                    stats().setGlideCharge(stats().getGlideCharge() - delta * 2);
                 }
                 break;
             case EVADE:
@@ -245,10 +245,12 @@ public class Player extends Actor<PlayerState> {
             case JUMP:
                 maxVel.x = stats().flyVelX;
                 accel.x = stats().jumpAccX;
+                stats().setGlideCharge(stats().getGlideCharge() - delta);
                 break;
             case FLY:
                 maxVel.x = stats().flyVelX;
                 accel.x = stats().flyAccX;
+                stats().setGlideCharge(stats().getGlideCharge() - delta);
                 break;
             case ATTACK_GLIDE:
             case ATTACK_SOAR:
@@ -277,12 +279,16 @@ public class Player extends Actor<PlayerState> {
             case ATTACK_DOWN:
                 damping().set(stats().flyDampingX, stats().glideDampingY);
                 accel.x = stats().flyAccX;
+                stats().setGlideCharge(stats().getGlideCharge() - delta);
+                break;
+            case IDLE:
+            case RUN:
+                stats().setGlideCharge(stats().getGlideCharge() - delta * 2);
                 break;
         }
 
-        if (isGrounded() || (input.isGliding() && stats().getGlideCharge() <= 0)) {
+        if (isGrounded() || (input.isGliding() && stats().getGlideCharge() <= 0) || input().getInputVector().isZero()) {
             input().setGlide(false);
-            stats().chargeGlide(-delta);
         }
 
         // Input based movement
@@ -310,10 +316,10 @@ public class Player extends Actor<PlayerState> {
                 float jumpForce = stats().jumpImpulseAir;
                 if (stats().isAttackBoost()) {
                     stats().setAttackBoost(false);
-                    jumpForce *= 1.5f;
+                    jumpForce *= 1.4f;
                 }
                 if (input().numJumps == stats().getMaxJumps()) jumpForce = stats().jumpImpulseGround;
-                applyTimedImpulse(0, jumpForce - vel.y * 0.8f, 0.2f);
+                applyTimedImpulse(0, jumpForce - vel.y * 0.8f, 0.3f);
                 input().numJumps--;
                 stats().resetJumpCD();
                 ParticleEffect wingFlapEffect = effectManager.obtainFlapWind();
@@ -327,7 +333,7 @@ public class Player extends Actor<PlayerState> {
                     applyTimedImpulse(0, stats().glideImpulseY, 0.3f);
                 }
                 if (stats().getGlideCharge() > stats().glideChargeMin) input().setGlide(true);
-                stats().setGlideCharge(stats().glideChargeBase);
+//                stats().setGlideCharge(stats().glideChargeBase);
                 break;
             case GLIDE_DIVE_TRANSITION:
                 applyWeightedImpulse(0, -stats().diveImpulseY);
@@ -350,7 +356,7 @@ public class Player extends Actor<PlayerState> {
             case ATTACK_GROUND2:
             case ATTACK_UP:
             case ATTACK_DOWN:
-                stats().setGlideCharge(stats().glideChargeBase);
+//                stats().setGlideCharge(stats().glideChargeBase);
             case ATTACK_GLIDE:
             case ATTACK_DIVE:
             case ATTACK_SOAR:
@@ -466,6 +472,10 @@ public class Player extends Actor<PlayerState> {
         return false;
     }
 
+    public void sweetspotHit(float duration) {
+        screen.addGlobalHitStun(duration);
+    }
+
     @Override
     public void death() {
         screen.gameOver();
@@ -480,7 +490,7 @@ public class Player extends Actor<PlayerState> {
     @Override
     public void debugDraw(Matrix4 projectionMatrix) {
         super.debugDraw(projectionMatrix);
-        Utils.drawLine(getPosition(), getTargetPos(), 2, Color.BLUE, projectionMatrix);
+        Utils.drawLine(new Vector2(getPosition()).add(getHitboxPosition()), getTargetPos(), 2, Color.BLUE, projectionMatrix);
         Utils.drawLine(getPosition(), new Vector2(getPosition()).add(getBody().getLinearVelocity()), 2,
             Color.YELLOW, projectionMatrix);
     }

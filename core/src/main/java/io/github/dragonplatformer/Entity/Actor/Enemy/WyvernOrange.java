@@ -12,7 +12,8 @@ import io.github.dragonplatformer.Screen.GameScreen;
 public class WyvernOrange extends Wyvern {
     public WyvernOrange(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
         super(x, y, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN);
-        stats().setAttackMaxCD(2f);
+        stats().setMaxHealth(2);
+        stats().setAttackCD(2f);
     }
 
     @Override
@@ -25,7 +26,7 @@ public class WyvernOrange extends Wyvern {
         // Linear, orange
         new Fireball(
             1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 0.8f,
+            getBody().getPosition().y + getWidth() / 2f, 0.5f,
             new Vector2(stats().getPlayerPos()),
             effectManager, animManager, false, getBody().getWorld()
         );

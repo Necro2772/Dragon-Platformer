@@ -1,35 +1,27 @@
 package io.github.dragonplatformer.Entity.Actor.Enemy;
 
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
-import io.github.dragonplatformer.Entity.AnimationKey;
-import io.github.dragonplatformer.Entity.AnimationManager;
+import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
-import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Entity.MovementType;
 import io.github.dragonplatformer.Screen.GameScreen;
 
 public class WyvernSwoop extends Enemy {
-    private final float idleWait = 5f + (float) Math.random() * 3;
-    private final float attackExpire = 4f;
 
     public WyvernSwoop(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 2, 2, world, screen, effectManager, animManager, AnimationKey.ENEMY_MANTICORE);
-        setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
-        setDisperseDist(2);
+        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN);
+        setHitboxShapeCircle(1f);
+        setPlayerSensorShape(new Vector2(15, 10), new Vector2(0, 0));
         init();
         stats().setMaxHealth(3);
-        stats().setCrystalLoot(2);
-        stats().setAggroRange(50);
-        stats().setMinDst2(4);
-        stats().setMaxDst2(225);
-        stats().setDisperseForce(30);
-        stats().walkSpeed = 6;
-        stats().runSpeed = 12;
-        stats().acceleration = 30;
-        stats().flyDampingX = 10;
-        stats().flyDampingY = 10;
-        getBody().setGravityScale(0.4f);
+        stats().setCrystalLoot(10);
+        stats().setAggroRange(20);
+        setDisperseDist(2);
+        stats().walkSpeed = 2;
+        stats().runSpeed = 4;
+        stats().setAttackCD(3f);
+
         setFlying(true);
     }
 
@@ -40,19 +32,15 @@ public class WyvernSwoop extends Enemy {
 
         switch (getState()) {
             case IDLE:
-                if (getStateTime() > idleWait) {
-                    setState(EnemyState.FLYIDLE);
+                if (stats().getComboCount() < 0) {
+                    setState(EnemyState.ATTACK);
+                } else if (stats().getAttackOffCD() && stats().isPlayerInRange()) {
+                    stats().resetComboCount();
+                    setState(EnemyState.ATTACK);
+                    stats().resetAttackCD();
                 }
                 break;
-            case FLYIDLE:
-                if (stats().getPlayerPos().dst2(getPosition()) < stats().getMaxDst2()) {
-                    setState(EnemyState.FLYSHOOTPROJECTILE);
-                } else if (getStateTime() > attackExpire) {
-                    setState(EnemyState.IDLE);
-                }
-                break;
-            case FLYSHOOTPROJECTILE:
-                setState(EnemyState.IDLE);
+            case ATTACK:
                 break;
         }
     }
@@ -62,22 +50,38 @@ public class WyvernSwoop extends Enemy {
         super.beginState();
         switch (getState()) {
             case IDLE:
-                setFlying(true);
-                stats().setMinDst2(4);
-                stats().setMaxDst2(225);
                 break;
-            case FLYIDLE:
-                setFlying(false);
-                setMovementType(MovementType.PREDICT_LINE);
-                stats().setMinDst2(4);
-                stats().setMaxDst2(9);
-                break;
-            case FLYSHOOTPROJECTILE:
-                stats().setMinDst2(100);
-                stats().setMaxDst2(225);
-                new EmptyMelee(1, 40, 0.2f, 2,
-                    new Vector2(stats().getPlayerPos()).sub(getPosition()).setLength(1f), effectManager, animManager, getBody());
+            case ATTACK:
+                stats().incrementComboCount();
                 break;
         }
+    }
+
+    @Override
+    protected void onAnimEvent(AnimationEvent animEvent) {
+        super.onAnimEvent(animEvent);
+        if (animEvent.event == AnimationEventKey.hitframe) {
+            attack();
+        }
+    }
+
+    private void attack() {
+
+    }
+
+    @Override
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
+        boolean result = super.damage(attackDamage, attackOrigin, knockback, entityFixture);
+        if (result) {
+            if (getState() == EnemyState.ATTACK) {
+                setState(EnemyState.IDLE);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public void death() {
+        super.death();
     }
 }

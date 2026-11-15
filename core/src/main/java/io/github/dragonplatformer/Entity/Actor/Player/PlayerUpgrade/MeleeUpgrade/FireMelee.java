@@ -13,6 +13,10 @@ import io.github.dragonplatformer.Entity.Entity;
 import java.util.List;
 
 public class FireMelee extends MeleeUpgrade {
+    public FireMelee() {
+        super();
+    }
+
     public FireMelee(int rarity) {
         super(DragonElement.FIRE, rarity);
     }

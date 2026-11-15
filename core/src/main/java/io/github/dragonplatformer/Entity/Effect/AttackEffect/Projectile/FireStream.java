@@ -6,10 +6,10 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.EffectManager;
 
-public class Firebreath extends Projectile {
+public class FireStream extends Projectile {
     private final Vector2 windForce;
     private final float curve;
-    public Firebreath(float damage, float knockback, float health, Vector2 aimDirection, float lifetime,
+    public FireStream(float damage, float knockback, float health, Vector2 aimDirection, float lifetime,
                       float x, float y, float width, float height, EffectManager effectManager,
                       AnimationManager animManager, boolean isPlayer, World world) {
         super(damage, knockback, health, lifetime, x, y, width, height, effectManager.obtainFireball(),

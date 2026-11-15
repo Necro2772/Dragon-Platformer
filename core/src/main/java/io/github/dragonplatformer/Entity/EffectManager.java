@@ -9,9 +9,12 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.utils.Array;
 
 public class EffectManager {
+    private final ParticleEffectPool playerSmokePool;
     private final ParticleEffectPool glideAttackPool;
     private final ParticleEffectPool meleeHitPool;
     private final ParticleEffectPool neutralMeleePool;
+
+    private final ParticleEffectPool critHitPool;
 
     private final ParticleEffectPool chargeFirePool;
     private final ParticleEffectPool chargeFirePlayerPool;
@@ -20,6 +23,9 @@ public class EffectManager {
     private final ParticleEffectPool fireballHitPool;
     private final ParticleEffectPool explosionPool;
     private final ParticleEffectPool fireMeleePool;
+    private final ParticleEffectPool firespreadPool;
+
+    private final ParticleEffectPool lightningBreathPool;
 
     private final ParticleEffectPool chargeFirePurplePool;
     private final ParticleEffectPool chargeFireBluePool;
@@ -38,6 +44,7 @@ public class EffectManager {
     private final ParticleEffectPool earthGlideAttackPool;
 
     private final ParticleEffectPool windVortexPool;
+    private final ParticleEffectPool windCurrentPool;
 
     private final ParticleEffectPool enemyDeathPool;
     private final ParticleEffectPool glidePool;
@@ -50,7 +57,10 @@ public class EffectManager {
     private final Array<PooledEffect> effects;
 
     public EffectManager(TextureAtlas atlas) {
+        playerSmokePool = initPool("playerbreathsmoke.p", atlas, 1, 5);
         neutralMeleePool = initPool("meleeneutral.p", atlas, 1, 5);
+
+        critHitPool = initPool("crithit.p", atlas, 2, 10);
 
         chargeFirePool =  initPool("chargefire.p", atlas, 10, 20);
         chargeFirePlayerPool = initPool("chargefireplayer.p", atlas, 1, 2);
@@ -59,6 +69,10 @@ public class EffectManager {
         fireballMediumPool = initPool("fireballmedium.p", atlas, 5, 10);
         explosionPool = initPool("explosion.p", atlas, 5, 10);
         fireMeleePool = initPool("firemelee.p", atlas, 1, 5);
+
+        firespreadPool = initPool("firescatter.p", atlas, 6, 15);
+
+        lightningBreathPool = initPool("lightningbreath.p", atlas, 1, 5);
 
         chargeFireBluePool = initPool("chargefireblue.p", atlas, 3, 8);
         chargeFirePurplePool = initPool("chargefirepurple.p", atlas, 3, 8);
@@ -77,6 +91,7 @@ public class EffectManager {
         earthGlideAttackPool = initPool("earthglideattack.p", atlas, 1, 3);
 
         windVortexPool = initPool("windvortex.p", atlas, 5, 10);
+        windCurrentPool = initPool("windcurrent.p", atlas, 10, 30);
 
         glideChargePool = initPool("glidecharge.p", atlas, 1, 2);
 
@@ -101,6 +116,26 @@ public class EffectManager {
         PooledEffect effect = pool.obtain();
         effects.add(effect);
         return effect;
+    }
+
+    public PooledEffect obtainWindCurrent() {
+        return obtainEffect(windCurrentPool);
+    }
+
+    public PooledEffect obtainPlayerSmoke() {
+        return obtainEffect(playerSmokePool);
+    }
+
+    public PooledEffect obtainCritHit() {
+        return obtainEffect(critHitPool);
+    }
+
+    public PooledEffect obtainFirespread() {
+        return obtainEffect(firespreadPool);
+    }
+
+    public PooledEffect obtainLightningBreath() {
+        return obtainEffect(lightningBreathPool);
     }
 
     public PooledEffect obtainPortal() {

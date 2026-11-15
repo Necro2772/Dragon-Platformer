@@ -7,7 +7,6 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.EffectManager;
 
 public class EmptyMelee extends MeleeAttack {
-    boolean reflectProjectiles = false;
     public EmptyMelee(float damage, float knockback, float duration, float width, float height, Vector2 offset, EffectManager effectManager,
                       AnimationManager animManager, Body body) {
         super(damage, knockback, duration, width * 2, height * 1.2f, AnimationKey.EFFECT_EMPTY, effectManager,

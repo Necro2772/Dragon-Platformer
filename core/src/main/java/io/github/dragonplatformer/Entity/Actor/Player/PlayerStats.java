@@ -20,13 +20,14 @@ public class PlayerStats extends ActorStats {
     private final float evadeMaxCD;
     private float evadeCD = 0;
     private final float glideAttackMaxCD;
-    private float glideAttackCD = 0;
+    public float glideAttackCD = 0;
     private int crystals;
     private float soarCharge = 0;
     private float glideCharge = 0;
     private boolean evading = false;
     private boolean iFramesActive = false;
     private boolean attackBoost = false;
+    public float evadeStartLag = 0.3f;
 
     // Movement Stats
     public float groundVelX = 8;
@@ -34,8 +35,8 @@ public class PlayerStats extends ActorStats {
     public float glideVelY = -3;
     public float flyVelX = 6;
     public float diveVelX = 4;
-    public float diveVelY = 30;
-    public float soarVelY = 10;
+    public float diveVelY = 36;
+    public float soarVelY = 16;
     public float evadeVelX = 0;
 
     public float groundAccX = 60;
@@ -45,7 +46,7 @@ public class PlayerStats extends ActorStats {
     public float flyAccX = 12;
     public float diveAccX = 48;
     public float diveAccY = -36;
-    public float soarAccY = 8;
+    public float soarAccY = 12;
     public float evadeAccX = 0;
 
     public float glideAttackAcc = 20;
@@ -55,8 +56,8 @@ public class PlayerStats extends ActorStats {
     public float glideImpulseY = 6;
     public float diveImpulseY = 2;
     public float soarImpulseY = 10;
-    public float jumpImpulseAir = 10;
-    public float jumpImpulseGround = 12;
+    public float jumpImpulseAir = 12;
+    public float jumpImpulseGround = jumpImpulseAir + 2;
     public float evadeImpulse = 22;
     public float attackImpulse = 5;
 
@@ -71,7 +72,7 @@ public class PlayerStats extends ActorStats {
     public float recoilAttackDiveY = 5;
     public float recoilAttackSoarY = 5;
 
-    public float fireballLargeRecoil = 10;
+    public float fireballLargeRecoil = 16;
 
     public float groundDampingX = 500;
     public float flyDampingX = 8;
@@ -101,7 +102,7 @@ public class PlayerStats extends ActorStats {
     @Override
     public void update(float delta) {
         super.update(delta);
-        if (getProjectileCD() > 0) setProjectileCD(getProjectileCD() - delta);
+//        if (getProjectileCD() > 0) setProjectileCD(getProjectileCD() - delta);
         if (getJumpCD() > 0) setJumpCD(getJumpCD() - delta);
         if (getEvadeCD() > 0) setEvadeCD(getEvadeCD() - delta);
         if (glideAttackCD > 0) glideAttackCD -= delta;
@@ -159,9 +160,9 @@ public class PlayerStats extends ActorStats {
         glideAttackCD = glideAttackMaxCD;
     }
 
-    public float getProjectileCD() {
-        return projectileCD;
-    }
+//    public float getProjectileCD() {
+//        return projectileCD;
+//    }
 
     public void setProjectileCD(float projectileCD) {
         this.projectileCD = projectileCD;
@@ -195,16 +196,16 @@ public class PlayerStats extends ActorStats {
         return soarCharge;
     }
 
-    public void chargeGlide(float charge) {
-        this.glideCharge = Math.max(Math.min(getGlideCharge() + charge, glideChargeMax), 0);
-    }
+//    public void chargeGlide(float charge) {
+//        this.glideCharge = Math.max(Math.min(getGlideCharge() + charge, glideChargeMax), 0);
+//    }
 
     public float getGlideCharge() {
         return glideCharge;
     }
 
     public void setGlideCharge(float glideCharge) {
-        this.glideCharge = glideCharge;
+        this.glideCharge = Math.max(Math.min(glideCharge, glideChargeMax), 0);
     }
 
     public void setEvading(boolean evading) {

@@ -1,6 +1,7 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
+import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import io.github.dragonplatformer.Entity.AnimationKey;
@@ -8,23 +9,23 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.MeleeAttack;
-import io.github.dragonplatformer.Entity.Effect.EffectState;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
 import io.github.dragonplatformer.Screen.GameContactListener;
 
 public abstract class Projectile extends AttackEffect {
     private float health;
-    private float lifetime;
     private final FixtureDef bodyFixtureDef = new FixtureDef();
-    private FixtureDef damageFixtureDef = null;
+    private final FixtureDef damageFixtureDef = new FixtureDef();
     private Shape bodyFixtureShape;
     private boolean reflectOnStatic = false;
     private boolean destroyOnStatic = true;
     private float restitution;
     private boolean destroyOnEnemy = true;
+    private boolean hitProjectile = true;
     private final boolean isPlayer;
-    private final ParticleEffect effect;
+    protected final ParticleEffect effect;
+    private int hitboxFixtureIndex;
 
     public Projectile(float damage, float knockback, float health, float lifetime, float x, float y,
                       float radius, ParticleEffect effect, AnimationKey animKey, EffectManager effectManager,
@@ -36,9 +37,8 @@ public abstract class Projectile extends AttackEffect {
     public Projectile(float damage, float knockback, float health, float lifetime, float x, float y,
                       float width, float height, ParticleEffect effect, AnimationKey animKey, EffectManager effectManager,
                       AnimationManager animManager, boolean isPlayer, World world) {
-        super(damage, knockback, x, y, width, height, animKey, effectManager, animManager, world);
+        super(damage, knockback, lifetime, x, y, width, height, animKey, effectManager, animManager, world);
         this.health = health;
-        this.lifetime = lifetime;
         this.isPlayer = isPlayer;
         bodyFixtureShape = new PolygonShape();
         ((PolygonShape) bodyFixtureShape).setAsBox(getWidth() / 2f, getHeight() / 2f, new Vector2(), 0);
@@ -79,15 +79,21 @@ public abstract class Projectile extends AttackEffect {
             }
         }
 
-
         bodyFixtureDef.isSensor = destroyOnStatic;
-        if (damageFixtureDef != null) {
-            Fixture damageFixture = getBody().createFixture(damageFixtureDef);
-            damageFixture.setUserData(this);
-        }
+//        if (damageFixtureDef != null) {
+//            damageFixtureDef.shape = bodyFixtureShape;
+//            Fixture damageFixture = getBody().createFixture(damageFixtureDef);
+//            damageFixture.setUserData(this);
+//        }
         Fixture fixture = getBody().createFixture(bodyFixtureDef);
+        hitboxFixtureIndex = getBody().getFixtureList().indexOf(fixture, true);
         fixture.setUserData(this);
         bodyFixtureShape.dispose();
+    }
+
+    @Override
+    public boolean isHitboxFixture(Fixture entityFixture) {
+        return getBody().getFixtureList().indexOf(entityFixture, true) == hitboxFixtureIndex;
     }
 
     public void setCollisionAsCircle(float radius, Vector2 center) {
@@ -115,31 +121,19 @@ public abstract class Projectile extends AttackEffect {
     }
 
     public void setPassThroughEnemies() {
-        damageFixtureDef = new FixtureDef();
-        if (isPlayer) bodyFixtureDef.filter.maskBits -= GameContactListener.FilterBits.ENEMY.getBit();
-        else bodyFixtureDef.filter.maskBits -= GameContactListener.FilterBits.PLAYER.getBit();
-        FixtureDef damageFixtureDef = new FixtureDef();
-        damageFixtureDef.isSensor = true;
-        damageFixtureDef.shape = bodyFixtureShape;
-        damageFixtureDef.filter.categoryBits = GameContactListener.FilterBits.EFFECT.getBit();
-        if (isPlayer) damageFixtureDef.filter.maskBits = GameContactListener.FilterBits.ENEMY.getBit();
-        else damageFixtureDef.filter.maskBits = GameContactListener.FilterBits.PLAYER.getBit();
-        damageFixtureDef.filter.groupIndex = GameContactListener.FilterGroup.PLAYERATTACK.getBit();
         destroyOnEnemy = false;
+    }
+
+    public void setPassThroughProjectiles() {
+        hitProjectile = false;
     }
 
     @Override
     public void act(float delta) {
         super.act(delta);
-        lifetime -= delta;
         effect.setPosition(getPosition().x, getPosition().y);
-        if (getState() != EffectState.DESTROYED) {
-            if (health <= 0) setState(EffectState.DESTROYED);
-            else if (lifetime <= 0) {
-                onExpire();
-                destroy();
-            }
-        }
+        if (health <= 0) delayedDestroy();
+        if (!enabled) setVelFromSpeed(0);
     }
 
     @Override
@@ -148,17 +142,14 @@ public abstract class Projectile extends AttackEffect {
         super.destroy();
     }
 
-    public void onExpire() {
-
-    }
-
     @Override
     public boolean hit(Fixture contactFixture) {
         boolean result = super.hit(contactFixture);
         if (contactFixture.getUserData() instanceof Actor) {
-            if (result) this.health = 0;
+            if (result && destroyOnEnemy) this.health = 0;
         } else if (contactFixture.getUserData() instanceof Projectile) {
             Projectile collideProjectile = (Projectile) contactFixture.getUserData();
+            if (!hitProjectile || !collideProjectile.hitProjectile) return false;
             float damage = collideProjectile.health;
             collideProjectile.health -= this.health;
             this.health -= damage;
@@ -195,6 +186,20 @@ public abstract class Projectile extends AttackEffect {
             }
             fixture.setFilterData(filter);
         }
+    }
+
+    @Override
+    public void setRotation(float rotation) {
+        super.setRotation(rotation);
+        for (ParticleEmitter emitter : effect.getEmitters()) {
+            if (emitter.getSpawnShape().getShape() == ParticleEmitter.SpawnShape.line) {
+                Vector2 spawnVec = new Vector2(emitter.getSpawnWidth().getHighMin(), emitter.getSpawnHeight().getHighMin());
+                spawnVec.setAngleDeg(rotation + 180);
+                emitter.getSpawnWidth().setHigh(spawnVec.x);
+                emitter.getSpawnHeight().setHigh(spawnVec.y);
+            }
+        }
+        effect.reset();
     }
 
     public void setHealth(float health) {

@@ -8,7 +8,9 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerStats;
+import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.ConduitBreath;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.FireBreath;
+import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.WindBreath;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.DefaultEvade;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.MeleeUpgrade.DefaultMelee;
 import io.github.dragonplatformer.Screen.GameScreen;
@@ -36,8 +38,8 @@ public class Main extends Game {
 
         playerStats = new PlayerStats(20, 20, 0);
 
-        playerStats.upgrade(new DefaultMelee(1));
-        playerStats.upgrade(new FireBreath(1));
+        playerStats.upgrade(new DefaultMelee());
+        playerStats.upgrade(new FireBreath());
         playerStats.upgrade(new DefaultEvade(1));
 
         currentArea = new Area();

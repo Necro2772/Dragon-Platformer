@@ -17,7 +17,7 @@ public class PlayerInput {
     public boolean meleeHit = false;
     public int meleeHitCount = 0;
     public int numJumps = 4;
-    public float projectileCharge = 0;
+    public float projectileCharge = 100;
     public float breathCount = 0;
     private int direction = 1;
     private Vector2 cursor = new Vector2();

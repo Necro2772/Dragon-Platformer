@@ -21,19 +21,12 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
     }
 
     public void evadeStart(Player player, EffectManager effectManager, AnimationManager animManager) {
-        //windAura = new WindAura(10, new Vector2(), effectManager, animManager, player.getBody());
+        //new WindAura(10, new Vector2(), effectManager, animManager, player.getBody());
         player.stats().setEvading(true);
         charge = 0;
         chargeEffect = effectManager.obtainGlideCharge();
         chargeEffect.reset();
         chargeEffect.start();
-//        if (player.stats().isAttackBoost()) {
-//            player.stats().setAttackBoost(false);
-//            charge = 0.15f;
-//            for (ParticleEmitter emitter : chargeEffect.getEmitters()) {
-//                emitter.durationTimer = 1;
-//            }
-//        }
     }
 
     @Override
@@ -57,12 +50,12 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
         }
         if (dir.isZero()) dir.x = player.getSpriteDirection();
         dir.nor();
-        float chargeTime = 0.5f;
+        float chargeTime = 0.8f;
         charge = Math.min(charge, chargeTime);
         float dashForce = player.stats().evadeImpulse * charge / chargeTime;
         player.applyTimedImpulse(dir.scl(dashForce), 0.1f);
         player.input().setGlide(true);
-        player.stats().chargeGlide(charge);
+        player.stats().setGlideCharge(player.stats().getGlideCharge() + charge);
         player.stats().chargeSoar(charge);
         chargeEffect.allowCompletion();
 

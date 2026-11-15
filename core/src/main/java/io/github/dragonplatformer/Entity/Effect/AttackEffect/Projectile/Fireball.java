@@ -19,7 +19,7 @@ public class Fireball extends Projectile {
         setAutoMove(true);
         setMovementType(MovementType.LINE);
         setSpeed(20);
-        setAcceleration(10);
+        setAcceleration(0);
         init();
     }
 

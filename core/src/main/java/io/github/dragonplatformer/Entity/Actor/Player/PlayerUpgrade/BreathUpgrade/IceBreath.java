@@ -14,12 +14,12 @@ public class IceBreath extends BreathUpgrade {
 
     @Override
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
-        if (player.stats().getProjectileCD() <= 0) {
-            new IceSpike(1, 1, getBreathStartPos(player).x, getBreathStartPos(player).y,
-                player.getTargetPos(), effectManager, animManager, true, player.getBody().getWorld());
-            player.stats().resetProjectileCD();
-            player.input().resetProjectileCharge();
-        }
+//        if (player.stats().getProjectileCD() <= 0) {
+//            new IceSpike(1, 1, getBreathStartPos(player).x, getBreathStartPos(player).y,
+//                player.getTargetPos(), effectManager, animManager, true, player.getBody().getWorld());
+//            player.stats().resetProjectileCD();
+//            player.input().resetProjectileCharge();
+//        }
     }
 
     @Override

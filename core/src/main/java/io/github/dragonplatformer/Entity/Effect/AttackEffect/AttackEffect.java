@@ -10,32 +10,37 @@ import io.github.dragonplatformer.Entity.Effect.EffectState;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.Entity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 public abstract class AttackEffect extends Effect {
     private final float damage;
     private final float knockback;
+    protected float lifetime;
     private float rotation = 0;
-    private Vector2 positionOffset = new Vector2();
+    private final Vector2 positionOffset = new Vector2();
     private float hitCD = -1;
     private int hitGroup = -1;
-    private float hitTimer = Float.POSITIVE_INFINITY;
+    private float hitTimer = -1;
     private final Map<Fixture, Float> hitFixtures = new HashMap<>();
+    private final ArrayList<Fixture> hitFixturesRemove = new ArrayList<>();
     private float hitStun = 0.1f;
 
-    public AttackEffect(float damage, float knockback, float x, float y, float width, float height,
+    public AttackEffect(float damage, float knockback, float lifetime, float x, float y, float width, float height,
                         AnimationKey animKey, EffectManager effectManager, AnimationManager animManager, World world) {
         super(x, y, width, height, animKey, effectManager, animManager, world);
         this.knockback = knockback;
         this.damage = damage;
+        this.lifetime = lifetime;
     }
 
-    public AttackEffect(float damage, float knockback, float width, float height,
+    public AttackEffect(float damage, float knockback, float lifetime, float width, float height,
                         AnimationKey animKey, EffectManager effectManager, AnimationManager animManager, Body body) {
         super(width, height, animKey, effectManager, animManager, body);
         this.knockback = knockback;
         this.damage = damage;
+        this.lifetime = lifetime;
     }
 
     @Override
@@ -62,59 +67,98 @@ public abstract class AttackEffect extends Effect {
     @Override
     public void act(float delta) {
         super.act(delta);
-        hitFixtures.replaceAll((fixture, timer) -> timer - delta);
-        hitFixtures.forEach((fixture, timer) -> {
-            if (timer - delta <= 0) {
-                hit(fixture);
-                if (hitTimer > 0) hitFixtures.replace(fixture, hitTimer);
-            } else {
-                hitFixtures.replace(fixture, timer - delta);
+        if (enabled) {
+            lifetime -= delta;
+            if (lifetime <= 0) {
+                onExpire();
+                delayedDestroy();
             }
-        });
+            for (int i = hitFixturesRemove.size() - 1; i >= 0; i--) {
+                Fixture removeFixture = hitFixturesRemove.get(i);
+                hitFixtures.remove(removeFixture);
+                hitFixturesRemove.remove(removeFixture);
+            }
+            hitFixtures.forEach((fixture, timer) -> {
+                if (timer >= 0 && timer - delta < 0) {
+                    hit(fixture);
+                }
+            });
+            hitFixtures.replaceAll((fixture, timer) -> timer - delta);
+            if (hitTimer >= 0) {
+                hitFixtures.replaceAll((fixture, timer) -> timer <= 0 ? hitTimer : timer);
+            }
+        }
+    }
+
+    public void onExpire() {
     }
 
     public void setPositionOffset(Vector2 posOffset) {
-        this.positionOffset = posOffset;
+        positionOffset.set(posOffset);
     }
 
     public Vector2 getPositionOffset() {
         return new Vector2(positionOffset);
     }
 
+    public abstract boolean isHitboxFixture(Fixture entityFixture);
+
     @Override
     public Vector2 getPosition() {
-        return super.getPosition().add(getPositionOffset());
+        return super.getPosition().add(getPositionOffset().setAngleRad(getBody().getAngle()));
     }
 
     @Override
     public void beginContact(Fixture entityFixture, Fixture contactFixture) {
-        hitFixtures.put(contactFixture, 0f);
+        if (isHitboxFixture(entityFixture)) {
+            hitFixtures.put(contactFixture, 0f);
+        }
     }
 
     @Override
     public void endContact(Fixture entityFixture, Fixture contactFixture) {
-        hitFixtures.remove(contactFixture);
+        if (isHitboxFixture(entityFixture)) {
+            hitFixturesRemove.add(contactFixture);
+        }
     }
 
     @Override
     protected void beginState() {
         super.beginState();
         if (this.state == EffectState.DESTROYED) {
-            setRotation(0);
             if (getBody().getUserData() == this) getBody().setActive(false);
         }
+    }
+
+    public boolean isSweetspot(Actor<?> hitActor) {
+        return false;
+    }
+
+    public void sweetspotHitEffect() {
+
     }
 
     public boolean hit(Fixture contactFixture) {
         if (contactFixture.getBody().getUserData() instanceof Actor) {
             Actor<?> actor = ((Actor<?>) contactFixture.getBody().getUserData());
             if (!actor.stats().getHitGroupInvul(getHitGroup())) {
-                if (actor.getBody().getFixtureList().get(actor.getHitboxIndex()) == contactFixture
-                    && actor.damage(getDamage(), getPosition(), getKnockback(), contactFixture)) {
-                    ((Entity<?>) getBody().getUserData()).setHitStunTimer(getHitStun());
-                    actor.setHitStunTimer(getHitStun());
-                    actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
-                    return true;
+                if (actor.getBody().getFixtureList().get(actor.getHitboxIndex()) == contactFixture) {
+                    if (isSweetspot(actor)) {
+                        if (actor.damage(getSweetspotDamage(), getPosition(), getKnockback(), contactFixture)) {
+                            ((Entity<?>) getBody().getUserData()).setHitStunTimer(getSweetspotHitStun());
+                            actor.setHitStunTimer(getSweetspotHitStun());
+                            actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
+                            sweetspotHitEffect();
+                            return true;
+                        } else return false;
+                    } else {
+                        if (actor.damage(getDamage(), getPosition(), getKnockback(), contactFixture)) {
+                            ((Entity<?>) getBody().getUserData()).setHitStunTimer(getHitStun());
+                            actor.setHitStunTimer(getHitStun());
+                            actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
+                            return true;
+                        } else return false;
+                    }
                 } else return false;
             }
         }
@@ -126,14 +170,22 @@ public abstract class AttackEffect extends Effect {
      * @param rotation in degrees
      */
     public void setRotation(float rotation) {
-        this.rotation = (rotation + 90) % 180 - 90;
+        this.rotation = rotation;
     }
 
     public float getRotation() {
         return rotation;
     }
 
+    public float getRotationClamped() {
+        return (rotation + 90) % 180 - 90;
+    }
+
     public float getDamage() {
+        return damage;
+    }
+
+    public float getSweetspotDamage() {
         return damage;
     }
 
@@ -149,7 +201,17 @@ public abstract class AttackEffect extends Effect {
         return hitStun;
     }
 
+    public float getSweetspotHitStun() {
+        return hitStun * 1.5f;
+    }
+
     public void setHitStun(float hitStun) {
         this.hitStun = hitStun;
+    }
+
+    @Override
+    public AttackEffect setSpawnDelay(float spawnDelay) {
+        super.setSpawnDelay(spawnDelay);
+        return this;
     }
 }

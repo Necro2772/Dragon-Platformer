@@ -59,6 +59,8 @@ public class GameScreen implements Screen {
     private final ShaderProgram invulnerableShader;
     private final ShaderProgram counterShader;
     private final ShaderProgram slowedShader;
+
+    private float globalHitStun = 0;
 //    private float shaderTimer = 0;
     private boolean debug = false;
     private final ArrayList<CameraArea> cameraAreas = new ArrayList<>();
@@ -397,35 +399,39 @@ public class GameScreen implements Screen {
         );
 
         gameTime += delta;
-        world.getBodies(bodies);
-        for (int index = 0; index < bodies.size; index++) {
-            if (bodies.get(index).getUserData() instanceof Entity) {
-                Entity<?> e = (Entity<?>) bodies.get(index).getUserData();
-                if (!e.isHitStunned()) e.act(delta);
-                else e.updateHitStun(delta);
-            }
-            for (Fixture fixture : bodies.get(index).getFixtureList()) {
-                if (fixture.getUserData() != bodies.get(index).getUserData() && fixture.getUserData() != null) {
-                    Entity<?> e = ((Entity<?>) fixture.getUserData());
+
+        if (globalHitStun > 0) {
+            globalHitStun -= delta;
+        } else {
+            world.getBodies(bodies);
+            for (int index = 0; index < bodies.size; index++) {
+                if (bodies.get(index).getUserData() instanceof Entity) {
+                    Entity<?> e = (Entity<?>) bodies.get(index).getUserData();
                     if (!e.isHitStunned()) e.act(delta);
+                    else e.updateHitStun(delta);
+                }
+                for (Fixture fixture : bodies.get(index).getFixtureList()) {
+                    if (fixture.getUserData() != bodies.get(index).getUserData() && fixture.getUserData() != null) {
+                        Entity<?> e = ((Entity<?>) fixture.getUserData());
+                        if (!e.isHitStunned()) e.act(delta);
+                    }
                 }
             }
-        }
 
-        if (cameraInterpolationTime > 0) cameraInterpolationTime -= delta;
-        updateCamera();
-        uiStage.act(delta);
-        draw(delta);
-        debugRenderer.render(world, game.viewport.getCamera().combined);
+            if (cameraInterpolationTime > 0) cameraInterpolationTime -= delta;
+            updateCamera();
+            uiStage.act(delta);
+            draw(delta);
 
-        // Step time while accounting for differing frame rates
-        timeAccumulator += Math.min(delta, 0.25f);
-        float timeStep = 1f/60;
-        while (timeAccumulator >= timeStep) {
-            world.step(timeStep, 6, 2);
-            timeAccumulator -= timeStep;
+            // Step time while accounting for differing frame rates
+            timeAccumulator += Math.min(delta, 0.25f);
+            float timeStep = 1f/60;
+            while (timeAccumulator >= timeStep) {
+                world.step(timeStep, 6, 2);
+                timeAccumulator -= timeStep;
+            }
+            world.clearForces();
         }
-        world.clearForces();
     }
 
     public void enemyDeath() {
@@ -454,6 +460,10 @@ public class GameScreen implements Screen {
 
     public void openStats() {
         game.openStats(this);
+    }
+
+    public void addGlobalHitStun(float duration) {
+        this.globalHitStun = duration;
     }
 
     private void updateCamera() {
@@ -600,6 +610,7 @@ public class GameScreen implements Screen {
             }
         }
         uiStage.draw();
+        debugRenderer.render(world, game.viewport.getCamera().combined);
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.*;
 import io.github.dragonplatformer.Screen.GameScreen;
 
 public abstract class Wyvern extends Enemy {
@@ -14,14 +13,16 @@ public abstract class Wyvern extends Enemy {
     public Wyvern(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager,
                   AnimationKey animKey) {
         super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, animKey);
-        setPlayerSensorShape(new Vector2(15, 20), new Vector2(0, 0));
+        setHitboxShapeCircle(1f);
+        setPlayerSensorShape(new Vector2(15, 10), new Vector2(0, 0));
         init();
         stats().setMaxHealth(3);
-        stats().setCrystalLoot(2);
-        stats().setAggroRange(50);
+        stats().setCrystalLoot(10);
+        stats().setAggroRange(20);
+        setDisperseDist(2);
         stats().walkSpeed = 2;
         stats().runSpeed = 4;
-        stats().setAttackMaxCD(2f);
+        stats().setAttackCD(3f);
 
         setFlying(true);
     }
@@ -33,7 +34,7 @@ public abstract class Wyvern extends Enemy {
 
         switch (getState()) {
             case IDLE:
-                if (stats().getComboCount() < 1) {
+                if (stats().getComboCount() < 0) {
                     setState(EnemyState.ATTACK);
                 } else if (stats().getAttackOffCD() && stats().isPlayerInRange()) {
                     stats().resetComboCount();

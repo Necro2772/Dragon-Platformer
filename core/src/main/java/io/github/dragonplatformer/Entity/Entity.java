@@ -1,14 +1,13 @@
 package io.github.dragonplatformer.Entity;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import io.github.dragonplatformer.Screen.GameContactListener;
-import io.github.dragonplatformer.Utils;
+import io.github.dragonplatformer.Utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +19,7 @@ public abstract class Entity<T extends EntityState> {
     protected final EffectManager effectManager;
     protected final Map<T, AnimationWrapper> anims;
     protected final Map<T, List<AnimationEvent>> animEvents;
+    protected final LOSRay losRay = new LOSRay();
     private final Body body;
     private final float width;
     private final float height;
@@ -42,8 +42,8 @@ public abstract class Entity<T extends EntityState> {
     private float turnAcceleration;
     private final Vector2 damping = new Vector2(10, 10);
     private final StaticBodyRayCast staticRayCast = new StaticBodyRayCast();
-    private float spawnDelay = 0;
-    private boolean enabled = true;
+    protected float spawnDelay = 0;
+    protected boolean enabled = true;
     private float hitStunTimer = 0;
     private final Vector2 bufferedVelocity = new Vector2();
     private boolean visible = true;
@@ -86,8 +86,12 @@ public abstract class Entity<T extends EntityState> {
     }
 
     public void init() {
-        if (autoMove) setVelFromSpeed(startingSpeed);
+        if (autoMove && enabled) setVelFromSpeed(startingSpeed);
         if (!enabled) getBody().setActive(false);
+    }
+
+    public void onEnable() {
+        if (autoMove) setVelFromSpeed(startingSpeed);
     }
 
     public void act(float delta) {
@@ -110,6 +114,7 @@ public abstract class Entity<T extends EntityState> {
             if (spawnDelay <= 0) {
                 enabled = true;
                 getBody().setActive(true);
+                onEnable();
             }
         }
     }
@@ -598,6 +603,10 @@ public abstract class Entity<T extends EntityState> {
         this.targetVel = targetVel;
     }
 
+    public void setSpawnPos(Vector2 spawnPos) {
+        this.spawnPos.set(spawnPos);
+    }
+
     public float getSpeed() {
         return speed;
     }
@@ -701,6 +710,33 @@ public abstract class Entity<T extends EntityState> {
 
         public float getTime() {
             return time;
+        }
+    }
+
+    protected boolean getLOS(Vector2 targetPos) {
+        losRay.reset();
+        getBody().getWorld().rayCast(losRay, getBody().getPosition(), targetPos);
+        return !losRay.result;
+    }
+
+    protected static class LOSRay implements RayCastCallback{
+        public boolean result;
+        public LOSRay() {
+            result = false;
+        }
+
+        public void reset() {
+            result = false;
+        }
+
+        @Override
+        public float reportRayFixture(Fixture fixture, Vector2 point, Vector2 normal, float fraction) {
+            short bit = GameContactListener.FilterBits.STATIC.getBit();
+            if ((fixture.getFilterData().categoryBits & bit) == bit) {
+                result = true;
+                return 0;
+            }
+            return -1;
         }
     }
 }

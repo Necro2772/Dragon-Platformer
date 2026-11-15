@@ -16,7 +16,6 @@ import io.github.dragonplatformer.Screen.GameScreen;
 import java.util.ArrayList;
 
 public abstract class Enemy extends Actor<EnemyState> {
-    private final PlayerLOSRay losRay = new PlayerLOSRay();
     private Vector2 playerSensorSize = new Vector2(15, 10);
     private Vector2 playerSensorCenter = new Vector2(0, -playerSensorSize.y/2);
     private int playerSensorIndex = -1;
@@ -101,9 +100,7 @@ public abstract class Enemy extends Actor<EnemyState> {
             }
         }
         if (stats().isPlayerInRange() && !stats().isPlayerSighted()) {
-            losRay.reset();
-            getBody().getWorld().rayCast(losRay, getBody().getPosition(), stats().getPlayerPos());
-            if (!losRay.result) stats().setPlayerSighted(true);
+            if (getLOS(stats().getPlayerPos())) stats().setPlayerSighted(true);
         }
         if (stats().isPlayerSighted() && !stats().isPlayerInRange()) {
             if (getBody().getPosition().dst(stats().getPlayerPos()) > stats().getAggroRange()) {
@@ -117,9 +114,9 @@ public abstract class Enemy extends Actor<EnemyState> {
         if (!nearbyEnemies.isEmpty()) {
             float disperseTotal = 0;
             for (Fixture enemy : nearbyEnemies) {
-                float disperseDist2 = (float) Math.pow(disperseDist + ((Enemy) enemy.getUserData()).disperseDist, 2);
-                disperseTotal += stats().getDisperseForce() *
-                    (disperseDist2 - getPosition().dst2(enemy.getBody().getPosition())) / disperseDist2;
+                float disperseDist = this.disperseDist + ((Enemy) enemy.getUserData()).disperseDist;
+                disperseTotal += (float) (stats().getDisperseForce() *
+                                    Math.sin(90 * (disperseDist - getPosition().dst(enemy.getBody().getPosition())) / disperseDist));
             }
             applyWeightedForce(getNearbyEnemyDirection().scl(-disperseTotal));
         }
@@ -218,24 +215,4 @@ public abstract class Enemy extends Actor<EnemyState> {
         return new Vector2(stats().getPlayerPos()).add(new Vector2(stats().getPlayerVel()).scl(time));
     }
 
-    private static class PlayerLOSRay implements RayCastCallback{
-        public boolean result;
-        public PlayerLOSRay() {
-            result = false;
-        }
-
-        public void reset() {
-            result = false;
-        }
-
-        @Override
-        public float reportRayFixture(Fixture fixture, Vector2 point, Vector2 normal, float fraction) {
-            short bit = GameContactListener.FilterBits.STATIC.getBit();
-            if ((fixture.getFilterData().categoryBits & bit) == bit) {
-                result = true;
-                return 0;
-            }
-            return -1;
-        }
-    }
 }

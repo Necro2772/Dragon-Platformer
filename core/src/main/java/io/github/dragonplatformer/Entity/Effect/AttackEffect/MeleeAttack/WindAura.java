@@ -13,7 +13,7 @@ public class WindAura extends MeleeAttack {
     ParticleEffect effect;
     final float pushForce = 10;
     public WindAura(float diameter, Vector2 offset, EffectManager effectManager, AnimationManager animManager, Body body) {
-        super(0, 0, 1, diameter, diameter, AnimationKey.EFFECT_EMPTY, effectManager, animManager, body);
+        super(0, 0, 0.5f, diameter, diameter, AnimationKey.EFFECT_EMPTY, effectManager, animManager, body);
         init(diameter / 2, offset);
         effect = effectManager.obtainGlide();
         effect.scaleEffect(2);

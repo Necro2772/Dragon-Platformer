@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="100" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="42">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="100" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="43">
  <tileset firstgid="1" name="cave-tiles" tilewidth="32" tileheight="32" spacing="2" margin="1" tilecount="256" columns="16">
   <image source="../../../tiledmaps/tilesets/cave-tiles-extruded.png" width="544" height="544"/>
   <wangsets>
@@ -163,9 +163,8 @@
  </objectgroup>
  <objectgroup id="3" name="Camera">
   <object id="5" x="1793.58" y="452" width="834.424" height="567.879"/>
-  <object id="8" x="375.758" y="587.879" width="809.091" height="1415.15"/>
-  <object id="3" x="753.697" y="336" width="1269.21" height="938.788"/>
-  <object id="4" x="404" y="1424" width="1924" height="1398"/>
+  <object id="3" x="513.697" y="336" width="1509.21" height="1054.79"/>
+  <object id="4" x="404" y="1388" width="1924" height="1434"/>
  </objectgroup>
  <objectgroup id="4" name="Enemies">
   <object id="24" gid="263" x="918" y="534" width="64" height="70">
@@ -181,11 +180,6 @@
   <object id="26" gid="259" x="1574" y="556" width="64" height="70">
    <properties>
     <property name="type" value="wyvern"/>
-   </properties>
-  </object>
-  <object id="27" gid="263" x="1563.64" y="1128" width="64" height="70">
-   <properties>
-    <property name="type" value="wyvernblue"/>
    </properties>
   </object>
   <object id="28" gid="259" x="578.424" y="2190.97" width="64" height="70">

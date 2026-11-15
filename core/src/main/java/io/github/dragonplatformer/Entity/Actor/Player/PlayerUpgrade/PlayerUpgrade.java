@@ -9,6 +9,11 @@ public abstract class PlayerUpgrade {
     public final DragonElement element;
     public final int rarity;
 
+    protected PlayerUpgrade() {
+        this.element = null;
+        this.rarity = 1;
+    }
+
     protected PlayerUpgrade(DragonElement element, int rarity) {
         this.element = element;
         this.rarity = rarity;

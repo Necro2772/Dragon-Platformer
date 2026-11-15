@@ -44,8 +44,8 @@ public abstract class Effect extends Entity<EffectState> {
         }
     }
 
-    public void destroySafe() {
-        setState(EffectState.DESTROYED);
+    public void delayedDestroy() {
+        if (getState() != EffectState.DESTROYED) setState(EffectState.DESTROYED);
     }
 
     @Override
