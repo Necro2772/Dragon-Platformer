@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack;
+package io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
@@ -9,7 +9,7 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Projectile;
 import io.github.dragonplatformer.Entity.EffectManager;
 
-public class ProjectileReflect extends MeleeAttack {
+public class ProjectileReflect extends StaticAttack {
     ParticleEffect effect;
     public ProjectileReflect(float duration, float diameter, Vector2 offset, EffectManager effectManager, AnimationManager animManager, Body body) {
         super(0, 0, duration, diameter, diameter, AnimationKey.EFFECT_EMPTY, effectManager, animManager, body);

@@ -25,7 +25,7 @@ public class ConduitBreath extends BreathUpgrade {
     }
 
     @Override
-    protected float getCD() {
-        return 15f;
+    protected float getChargeCost() {
+        return 60f;
     }
 }

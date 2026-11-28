@@ -23,7 +23,7 @@ public class WyvernBlue extends Wyvern {
         // Accelerating, blue
         new AcceleratingFireball(
             1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 0.5f,
+            getBody().getPosition().y + getWidth() / 2f, 0.8f,
             stats().getPlayerPos(), stats().getPlayerVel(),
             effectManager, animManager, false, getBody().getWorld()
         );

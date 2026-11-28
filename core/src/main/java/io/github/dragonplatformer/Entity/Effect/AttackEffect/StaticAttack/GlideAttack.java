@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack;
+package io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
@@ -15,10 +15,9 @@ import io.github.dragonplatformer.Screen.GameContactListener;
 import io.github.dragonplatformer.Utils.SweetspotCallback;
 import io.github.dragonplatformer.Utils.Utils;
 
-import javax.security.auth.callback.Callback;
 import java.util.ArrayList;
 
-public class GlideAttack extends MeleeAttack {
+public class GlideAttack extends StaticAttack {
     private final ParticleEffect glideAttackEffect;
     private final Player player;
     public final int sweetspotIndex;
@@ -87,22 +86,13 @@ public class GlideAttack extends MeleeAttack {
     }
 
     @Override
-    public boolean hit(Fixture contactFixture) {
-        boolean result = super.hit(contactFixture);
-        if (result) {
-            System.out.printf("Hit %s%n", contactFixture.getUserData());
-        }
-        return super.hit(contactFixture);
-    }
-
-    @Override
     public void sweetspotHitEffect() {
         if (sweetspotCallback != null) sweetspotCallback.onSweetspot();
     }
 
     @Override
     public float getSweetspotDamage() {
-        return getDamage() * 2f;
+        return getDamage();
     }
 
     @Override

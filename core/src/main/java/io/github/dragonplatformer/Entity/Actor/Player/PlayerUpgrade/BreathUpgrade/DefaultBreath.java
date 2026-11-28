@@ -13,15 +13,12 @@ public class DefaultBreath extends BreathUpgrade {
 
     @Override
     protected void useCharged(Player player, EffectManager effectManager, AnimationManager animManager) {
-        new FireBreathProjectile(1, 5, 1, 0.4f,
-            getBreathStartPos(player).x, getBreathStartPos(player).y, 2,
-            player.getTargetPos(), effectManager, animManager, player.getBody().getWorld());
     }
 
     @Override
     protected void useUncharged(float charge, Player player, EffectManager effectManager, AnimationManager animationManager) {}
 
-    protected float getCD() {
-        return 4f;
+    protected float getChargeCost() {
+        return 40f;
     }
 }

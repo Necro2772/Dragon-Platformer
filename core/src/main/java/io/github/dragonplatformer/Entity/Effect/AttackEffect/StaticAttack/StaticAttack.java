@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack;
+package io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -17,11 +17,10 @@ import io.github.dragonplatformer.Utils.Utils;
 
 import java.util.ArrayList;
 
-public abstract class MeleeAttack extends AttackEffect {
+public abstract class StaticAttack extends AttackEffect {
     private final boolean isPlayer;
     private final AnimationManager animManager;
     private final ArrayList<Fixture> hitboxFixtures = new ArrayList<>();
-    private boolean friendlyFire;
 
     private boolean reflectProjectiles = false;
 
@@ -34,8 +33,8 @@ public abstract class MeleeAttack extends AttackEffect {
      * @param animKey animation key from AnimationManager.
      * @param body body to attach the hitbox fixture to.
      */
-    public MeleeAttack(float damage, float knockback, float lifetime, float width, float height, AnimationKey animKey,
-                       EffectManager effectManager, AnimationManager animManager, Body body) {
+    public StaticAttack(float damage, float knockback, float lifetime, float width, float height, AnimationKey animKey,
+                        EffectManager effectManager, AnimationManager animManager, Body body) {
         super(damage, knockback, lifetime, width, height, animKey, effectManager, animManager, body);
         setDisjointFixture(true);
         this.isPlayer = body.getUserData() instanceof Player;
@@ -54,8 +53,8 @@ public abstract class MeleeAttack extends AttackEffect {
      * @param isPlayer true if this should hit enemies, false if it should hit the player.
      * @param world Box2D world to create the body in.
      */
-    public MeleeAttack(float x, float y, float damage, float knockback, float lifetime, float width, float height, AnimationKey animKey,
-                       EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
+    public StaticAttack(float x, float y, float damage, float knockback, float lifetime, float width, float height, AnimationKey animKey,
+                        EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
         super(damage, knockback, lifetime, x, y, width, height, animKey, effectManager, animManager, world);
         this.isPlayer = isPlayer;
         this.animManager = animManager;
@@ -120,10 +119,6 @@ public abstract class MeleeAttack extends AttackEffect {
         hitboxFixtures.add(attackFixture);
 
         setPositionOffset(offset);
-    }
-
-    protected void enableFriendlyFire() {
-        friendlyFire = true;
     }
 
     protected void addHitboxFixture(float width, float height, Vector2 pos, float angle) {
@@ -210,12 +205,12 @@ public abstract class MeleeAttack extends AttackEffect {
     }
 
     @Override
-    public MeleeAttack setSpawnDelay(float spawnDelay) {
+    public StaticAttack setSpawnDelay(float spawnDelay) {
         super.setSpawnDelay(spawnDelay);
         return this;
     }
 
-    public MeleeAttack setReflect(boolean reflect) {
+    public StaticAttack setReflect(boolean reflect) {
         reflectProjectiles = reflect;
         return this;
     }

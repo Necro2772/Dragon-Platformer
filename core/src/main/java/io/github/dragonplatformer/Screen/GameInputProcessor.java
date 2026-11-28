@@ -39,10 +39,11 @@ public class GameInputProcessor implements InputProcessor {
                 break;
             case Input.Keys.SHIFT_LEFT:
             case Input.Keys.V:
-                //player.input.setEvade(true);
+                player.input.setEvade(true);
                 break;
             case Input.Keys.E:
                 //player.input.setUseProjectile(true);
+                player.input.setUseProjectile2(true);
                 break;
             case Input.Keys.B:
                 screen.toggleDebug();
@@ -75,10 +76,11 @@ public class GameInputProcessor implements InputProcessor {
                 break;
             case Input.Keys.SHIFT_LEFT:
             case Input.Keys.V:
-                //player.input.setEvade(false);
+                player.input.setEvade(false);
                 break;
             case Input.Keys.E:
                 //player.input.setUseProjectile(false);
+                player.input.setUseProjectile2(false);
                 break;
             case Input.Keys.B:
                 break;

@@ -13,11 +13,14 @@ public class PlayerInput {
     public boolean evadeDash = false;
     public boolean evade = false;
     public boolean useProjectile = false;
+    public boolean useProjectile2 = false;
     public boolean useMelee = false;
     public boolean meleeHit = false;
     public int meleeHitCount = 0;
     public int numJumps = 4;
-    public float projectileCharge = 100;
+    public float projectileChargeSpeed = 8;
+    public float projectileChargeMax = 70;
+    public float projectileCharge = projectileChargeMax;
     public float breathCount = 0;
     private int direction = 1;
     private Vector2 cursor = new Vector2();
@@ -25,7 +28,9 @@ public class PlayerInput {
     public PlayerInput() {}
 
     public void update(float delta) {
-        projectileCharge += delta;
+        if (projectileCharge < projectileChargeMax) {
+            projectileCharge = Math.min(projectileChargeMax, projectileCharge + delta * projectileChargeSpeed);
+        }
     }
 
     public boolean isGliding() {
@@ -104,8 +109,16 @@ public class PlayerInput {
         return useProjectile;
     }
 
-    public void resetProjectileCharge() {
-        this.projectileCharge = 0;
+    public void setUseProjectile2(boolean isProjectileInput) {
+        this.useProjectile2 = isProjectileInput;
+    }
+
+    public boolean getUseProjectile2() {
+        return useProjectile2;
+    }
+
+    public void useProjectileCharge(float charge) {
+        this.projectileCharge -= charge;
     }
 
     public float getProjectileCharge() {

@@ -11,6 +11,8 @@ import io.github.dragonplatformer.Entity.EffectManager;
 
 public abstract class BreathUpgrade extends PlayerUpgrade {
     ParticleEffect cdEffect;
+    boolean continuous = false;
+
     public BreathUpgrade() {
         super();
     }
@@ -31,7 +33,7 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
         Vector2 pos = getBreathStartPos(player);
         if (cdEffect != null) {
             cdEffect.setPosition(pos.x, pos.y);
-            if (player.input.getProjectileCharge() >= getCD()) {
+            if (player.input.getProjectileCharge() >= getChargeCost()) {
                 cdEffect.allowCompletion();
             }
         }
@@ -41,12 +43,16 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
         Vector2 pos = getBreathStartPos(player);
         float charge = player.input().getProjectileCharge();
-        if (charge > getCD()) {
+        if (charge > getChargeCost()) {
+            if (!continuous) {
+                player.input().setUseProjectile(false);
+                player.input().setUseProjectile2(false);
+            }
             useCharged(player, effectManager, animManager);
-            if (cdEffect != null) cdEffect.allowCompletion();
-            cdEffect = getCDParticle(effectManager);
-            cdEffect.setPosition(pos.x, pos.y);
-            cdEffect.start();
+//            if (cdEffect != null) cdEffect.allowCompletion();
+//            cdEffect = getCDParticle(effectManager);
+//            cdEffect.setPosition(pos.x, pos.y);
+//            cdEffect.start();
 
             player.applyWeightedImpulse(player.getPosition().sub(player.getTargetPos())
                 .setLength(getRecoil(player)));
@@ -54,7 +60,7 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
                 player.getPosition().sub(player.getTargetPos()).angleDeg(),
                 effectManager, animManager, player.getBody().getWorld());
             //player.stats().resetProjectileCD();
-            player.input().resetProjectileCharge();
+            player.input().useProjectileCharge(getChargeCost());
         } else {
             useUncharged(charge, player, effectManager, animManager);
         }
@@ -72,5 +78,5 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
 
     protected abstract void useUncharged(float charge, Player player, EffectManager effectManager, AnimationManager animationManager);
 
-    protected abstract float getCD();
+    protected abstract float getChargeCost();
 }

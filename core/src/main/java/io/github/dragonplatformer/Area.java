@@ -20,6 +20,7 @@ public class Area {
                 break;
             case CAVE:
                 floorList = new String[] {
+                    getPath("cave-4"),
                     getPath("cave-3"),
                     getPath("cave-2"),
                     getPath("cave-1")

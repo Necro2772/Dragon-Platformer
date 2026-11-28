@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack;
+package io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
@@ -7,7 +7,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.EffectManager;
 
-public class FireballExplosion extends MeleeAttack {
+public class FireballExplosion extends StaticAttack {
     ParticleEffect explosionEffect;
 
     public FireballExplosion(Vector2 position, float damage, float knockback, float width, float height, Vector2 offset,

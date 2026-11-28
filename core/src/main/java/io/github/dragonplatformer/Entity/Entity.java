@@ -148,21 +148,20 @@ public abstract class Entity<T extends EntityState> {
             } else if (isFloating) {
                 applyWeightedForce(
                     new Vector2(direction).scl(
-                        Math.min(getAcceleration(), speed - getBody().getLinearVelocity().len())
+                        Math.min(getAcceleration(), (speed - getBody().getLinearVelocity().len()) / delta)
                     )
                 );
                 int turnDir = 1;
                 if (direction.angleDeg(getBody().getLinearVelocity()) > 180) {
                     turnDir = -1;
                 }
-                float turnForce = (float) Math.sin(Math.min(180 - Math.abs(direction.angleDeg(getBody().getLinearVelocity()) - 180), 90));
+                float turnForce = (float) Math.sin(Math.toRadians(Math.min(180 - Math.abs(direction.angleDeg(getBody().getLinearVelocity()) - 180), 90)));
                 applyTurnForce(turnAcceleration * turnForce, turnDir);
             } else {
                 applyClampedForce(direction.scl(getAcceleration()), new Vector2(-speed, -speed),
                     new Vector2(speed, speed));
             }
         }
-
         if (damping().x != 0 || damping().y != 0) {
             applyWeightedForce(
                 (damping().x / 100 * -getBody().getLinearVelocity().x * Math.abs(getBody().getLinearVelocity().x)),
@@ -298,7 +297,7 @@ public abstract class Entity<T extends EntityState> {
     }
 
     public void debugDraw(Matrix4 projectionMatrix) {
-        if (isAutoMove() && targetPos.x != 0) {
+        if (isAutoMove()) {
             Vector2 direction = getMovementDirection();
             Utils.drawLine(
                 getPosition(),
@@ -626,8 +625,7 @@ public abstract class Entity<T extends EntityState> {
     }
 
     public void setAcceleration(float acceleration) {
-        this.acceleration = acceleration;
-        this.turnAcceleration = acceleration;
+        setAcceleration(acceleration, acceleration);
     }
 
     public void setAcceleration(float acceleration, float turnAcceleration) {

@@ -7,9 +7,9 @@ import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerState;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.PlayerUpgrade;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.GlideAttack;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.MeleeAttack;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.EmptyMelee;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.GlideAttack;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.StaticAttack;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.VisualEffect.MeleeElementalVisual;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.Entity;
@@ -112,6 +112,10 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
                     effectManager, animManager, player
                 );
                 attack.setSpawnDelay(0.4f).setReflect(reflect);
+                player.applyTimedImpulse(
+                    new Vector2(player.getBody().getLinearVelocity()).setLength(player.stats().glideAttackImpulse),
+                    0.1f
+                );
                 attack.addSweetspot(new DefaultSweetspotCallback(effectManager, attack, player));
                 break;
         }
@@ -166,10 +170,10 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
 
     private static class DefaultSweetspotCallback implements SweetspotCallback {
         private final EffectManager effectManager;
-        private final MeleeAttack attack;
+        private final StaticAttack attack;
         private final Player player;
 
-        public DefaultSweetspotCallback(EffectManager effectManager, MeleeAttack attack, Player player) {
+        public DefaultSweetspotCallback(EffectManager effectManager, StaticAttack attack, Player player) {
             this.effectManager = effectManager;
             this.attack = attack;
             this.player = player;
@@ -183,7 +187,6 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
             hitEffect.start();
             player.sweetspotHit(0.1f);
             player.input().projectileCharge += 1f;
-            player.stats().glideAttackCD = 0;
         }
     }
 }

@@ -38,7 +38,7 @@ public class IceBreath extends BreathUpgrade {
     }
 
     @Override
-    protected float getCD() {
+    protected float getChargeCost() {
         return 0;
     }
 

@@ -6,11 +6,8 @@ import io.github.dragonplatformer.Entity.Actor.Player.DragonElement;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerState;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.FireballExplosion;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.FireballExplosion;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Entity.Entity;
-
-import java.util.List;
 
 public class FireMelee extends MeleeUpgrade {
     public FireMelee() {

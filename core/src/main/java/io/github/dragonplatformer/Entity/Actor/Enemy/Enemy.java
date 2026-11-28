@@ -24,6 +24,7 @@ public abstract class Enemy extends Actor<EnemyState> {
     private float disperseDist = 5;
     private int nearbyEnemySensorIndex = -1;
     private final FixtureDef nearbyEnemySensorDef;
+    private boolean trackPlayer = true;
 
     public Enemy(float x, float y, float width, float height, World world, GameScreen screen, EffectManager effectManager,
                  AnimationManager animManager, AnimationKey animKey) {
@@ -42,7 +43,7 @@ public abstract class Enemy extends Actor<EnemyState> {
         nearbyEnemySensorDef.filter.groupIndex = GameContactListener.FilterGroup.ENEMYDEFAULT.getBit();
         nearbyEnemySensorDef.isSensor = true;
         setState(EnemyState.IDLE);
-        damping().set(30, 60);
+        damping().set(10, 20);
     }
 
     @Override
@@ -69,15 +70,12 @@ public abstract class Enemy extends Actor<EnemyState> {
     }
 
     public void setPlayerSensorShape(Vector2 playerSensorSize) {
-        this.playerSensorSize = playerSensorSize;
-        playerSensorCenter.y = playerSensorSize.y/4;
-        stats().setAggroRange(playerSensorSize.x * 2);
+        setPlayerSensorShape(playerSensorSize, new Vector2());
     }
 
     public void setPlayerSensorShape(Vector2 playerSensorSize, Vector2 playerSensorCenter) {
         this.playerSensorSize = playerSensorSize;
         this.playerSensorCenter = playerSensorCenter;
-        stats().setAggroRange(playerSensorSize.x * 2);
     }
 
     public void setDisperseDist(float disperseDist) {
@@ -127,12 +125,12 @@ public abstract class Enemy extends Actor<EnemyState> {
         damping().set(stats().flyDampingX, stats().flyDampingY);
         setAcceleration(stats().acceleration);
         if (stats().isPlayerSighted()) {
-            getTargetPos().set(stats().getPlayerPos());
-            float dst2 = stats().getPlayerPos().dst2(getPosition());
-            if (dst2 < stats().getMinDst2()) {
+            if (trackPlayer) getTargetPos().set(stats().getPlayerPos());
+            float dst = stats().getPlayerPos().dst(getPosition());
+            if (dst < stats().getMinDst()) {
                 setMovementType(MovementType.FLEE);
                 setSpeed(stats().runSpeed);
-            } else if (dst2 < stats().getMaxDst2()) {
+            } else if (dst < stats().getMaxDst()) {
                 setMovementType(MovementType.CAUTION);
                 setSpeed(stats().walkSpeed);
             } else {
@@ -145,12 +143,17 @@ public abstract class Enemy extends Actor<EnemyState> {
         }
     }
 
+    public void setTrackPlayer(boolean trackPlayer) {
+        this.trackPlayer = trackPlayer;
+    }
+
     @Override
     public void beginContact(Fixture entityFixture, Fixture contactFixture) {
         super.beginContact(entityFixture, contactFixture);
         if (getBody().getFixtureList().indexOf(entityFixture, true) == playerSensorIndex) {
             if (contactFixture.getUserData() instanceof Player) {
                 stats().setPlayerInRange(true);
+                stats().staggerAttackCD();
                 stats().setPlayerPos(contactFixture.getBody().getPosition());
                 stats().setPlayerVel(contactFixture.getBody().getLinearVelocity());
             }
@@ -190,7 +193,7 @@ public abstract class Enemy extends Actor<EnemyState> {
     @Override
     public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
         if (super.damage(attackDamage, attackOrigin, knockback, entityFixture)) {
-            if (stats().isStunOnHit()) stats().setHitTimer(1f);
+            if (stats().isStunOnHit()) stats().setHitTimer(0.2f);
             return true;
         }
         return false;

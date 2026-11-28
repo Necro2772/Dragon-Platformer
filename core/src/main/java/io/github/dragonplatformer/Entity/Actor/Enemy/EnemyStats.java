@@ -23,8 +23,8 @@ public class EnemyStats extends ActorStats {
     private int comboCount;
     private float disperseForce;
     public final List<AttackEffect> activeAttackEffects;
-    private float minDst2;
-    private float maxDst2;
+    private float minDst;
+    private float maxDst;
 
     // Movement stats
     protected float walkSpeed = 3;
@@ -41,13 +41,13 @@ public class EnemyStats extends ActorStats {
         setPlayerSighted(false);
         setPlayerPos(new Vector2(0, 0));
         setPlayerVel(new Vector2(0, 0));
-        setAggroRange(10);
+        setAggroRange(0);
         setStunOnHit(true);
         setCrystalLoot(0);
         resetComboCount();
         setDisperseForce(40);
-        setMinDst2(36);
-        setMaxDst2(100);
+        setMinDst(6);
+        setMaxDst(10);
         attackMinStunDelay = 0f;
     }
 
@@ -96,7 +96,11 @@ public class EnemyStats extends ActorStats {
 
     public void setAttackCD(float attackCD) {
         this.attackCD = attackCD;
-        setAttackCurrentCD((float) (attackCD * (0.5f + Math.random())));
+        staggerAttackCD();
+    }
+
+    public void staggerAttackCD() {
+        setAttackCurrentCD((float) (attackCD * (0.1 + Math.random() * 0.7)));
     }
 
     public void setProjectileSpd(float projectileSpd) {
@@ -179,19 +183,19 @@ public class EnemyStats extends ActorStats {
         this.disperseForce = disperseForce;
     }
 
-    public float getMinDst2() {
-        return minDst2;
+    public float getMinDst() {
+        return minDst;
     }
 
-    public void setMinDst2(float minDst2) {
-        this.minDst2 = minDst2;
+    public void setMinDst(float minDst) {
+        this.minDst = minDst;
     }
 
-    public float getMaxDst2() {
-        return maxDst2;
+    public float getMaxDst() {
+        return maxDst;
     }
 
-    public void setMaxDst2(float maxDst2) {
-        this.maxDst2 = maxDst2;
+    public void setMaxDst(float maxDst2) {
+        this.maxDst = maxDst2;
     }
 }

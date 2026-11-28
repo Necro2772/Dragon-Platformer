@@ -26,6 +26,7 @@ public abstract class AttackEffect extends Effect {
     private final Map<Fixture, Float> hitFixtures = new HashMap<>();
     private final ArrayList<Fixture> hitFixturesRemove = new ArrayList<>();
     private float hitStun = 0.1f;
+    public boolean friendlyFire = false;
 
     public AttackEffect(float damage, float knockback, float lifetime, float x, float y, float width, float height,
                         AnimationKey animKey, EffectManager effectManager, AnimationManager animManager, World world) {
@@ -101,6 +102,10 @@ public abstract class AttackEffect extends Effect {
         return new Vector2(positionOffset);
     }
 
+    protected void enableFriendlyFire() {
+        friendlyFire = true;
+    }
+
     public abstract boolean isHitboxFixture(Fixture entityFixture);
 
     @Override
@@ -143,22 +148,20 @@ public abstract class AttackEffect extends Effect {
             Actor<?> actor = ((Actor<?>) contactFixture.getBody().getUserData());
             if (!actor.stats().getHitGroupInvul(getHitGroup())) {
                 if (actor.getBody().getFixtureList().get(actor.getHitboxIndex()) == contactFixture) {
-                    if (isSweetspot(actor)) {
-                        if (actor.damage(getSweetspotDamage(), getPosition(), getKnockback(), contactFixture)) {
-                            ((Entity<?>) getBody().getUserData()).setHitStunTimer(getSweetspotHitStun());
-                            actor.setHitStunTimer(getSweetspotHitStun());
-                            actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
-                            sweetspotHitEffect();
-                            return true;
-                        } else return false;
-                    } else {
-                        if (actor.damage(getDamage(), getPosition(), getKnockback(), contactFixture)) {
-                            ((Entity<?>) getBody().getUserData()).setHitStunTimer(getHitStun());
-                            actor.setHitStunTimer(getHitStun());
-                            actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
-                            return true;
-                        } else return false;
+                    float damage = getDamage();
+                    float hitstun = getHitStun();
+                    boolean sweetspot = isSweetspot(actor);
+                    if (sweetspot) {
+                        damage = getSweetspotDamage();
+                        hitstun = getSweetspotHitStun();
                     }
+                    if (actor.damage(damage, getPosition(), getKnockback(), contactFixture)) {
+                        ((Entity<?>) getBody().getUserData()).setHitStunTimer(hitstun);
+                        actor.setHitStunTimer(hitstun);
+                        actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
+                        if (sweetspot) sweetspotHitEffect();
+                        return true;
+                    } else return false;
                 } else return false;
             }
         }

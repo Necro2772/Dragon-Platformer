@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="100" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="35">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="100" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="38">
  <tileset firstgid="1" name="cave-tiles" tilewidth="32" tileheight="32" spacing="2" margin="1" tilecount="256" columns="16">
   <image source="../../../tiledmaps/tilesets/cave-tiles-extruded.png" width="544" height="544"/>
   <wangsets>
@@ -32,6 +32,9 @@
  </tileset>
  <tileset firstgid="260" name="spikylizard_idle_0" tilewidth="192" tileheight="192" tilecount="1" columns="1">
   <image source="../../../tiledmaps/tilesets/spikylizard_idle_0.png" width="192" height="192"/>
+ </tileset>
+ <tileset firstgid="261" name="wyvern" tilewidth="64" tileheight="70" tilecount="4" columns="1">
+  <image source="../../../tiledmaps/tilesets/wyvern_idle_0.png" width="64" height="70"/>
  </tileset>
  <layer id="1" name="Terrain" width="100" height="100">
   <data encoding="csv">
@@ -138,8 +141,7 @@
 </data>
  </layer>
  <objectgroup id="5" name="Camera">
-  <object id="33" x="1204" y="1280" width="1492" height="880"/>
-  <object id="34" x="2438" y="1728" width="606" height="450"/>
+  <object id="33" x="1204" y="1280" width="1788" height="880"/>
  </objectgroup>
  <objectgroup id="2" name="Collision">
   <object id="1" x="426.06" y="2120.09" width="2535.03" height="153"/>

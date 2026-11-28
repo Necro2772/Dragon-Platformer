@@ -26,7 +26,7 @@ public class WyvernOrange extends Wyvern {
         // Linear, orange
         new Fireball(
             1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 0.5f,
+            getBody().getPosition().y + getWidth() / 2f, 1f,
             new Vector2(stats().getPlayerPos()),
             effectManager, animManager, false, getBody().getWorld()
         );

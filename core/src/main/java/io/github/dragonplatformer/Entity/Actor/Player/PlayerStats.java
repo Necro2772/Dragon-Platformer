@@ -10,6 +10,7 @@ import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrad
 
 public class PlayerStats extends ActorStats {
     private BreathUpgrade breathUpgrade = new DefaultBreath(0);
+    private BreathUpgrade breathUpgrade2 = new DefaultBreath(0);
     private MeleeUpgrade meleeUpgrade = new DefaultMelee(0);
     private EvadeUpgrade evadeUpgrade = new DefaultEvade(0);
     private int maxJumps;
@@ -31,35 +32,38 @@ public class PlayerStats extends ActorStats {
 
     // Movement Stats
     public float groundVelX = 8;
-    public float glideVelX = 12;
+    public float glideVelX = 14;
     public float glideVelY = -3;
     public float flyVelX = 6;
     public float diveVelX = 4;
-    public float diveVelY = 36;
+    public float diveVelY = 40;
+    public float soarVelX = 6;
     public float soarVelY = 16;
     public float evadeVelX = 0;
 
     public float groundAccX = 60;
-    public float glideAccX = 10;
+    public float glideAccX = 16;
     public float glideAccY = 0;
-    public float jumpAccX = 48;
+    public float jumpAccX = 36;
     public float flyAccX = 12;
     public float diveAccX = 48;
-    public float diveAccY = -36;
+    public float diveAccY = -48;
+    public float soarAccX = 8;
     public float soarAccY = 12;
     public float evadeAccX = 0;
 
-    public float glideAttackAcc = 20;
-    public float glideAttackTurnAcc = 40;
+    public float glideAttackAcc = 0;
+    public float glideAttackTurnAcc = 60;
 
-    public float glideImpulseX = 4;
+    public float glideImpulseX = 3;
     public float glideImpulseY = 6;
     public float diveImpulseY = 2;
     public float soarImpulseY = 10;
-    public float jumpImpulseAir = 12;
+    public float jumpImpulseAir = 14;
     public float jumpImpulseGround = jumpImpulseAir + 2;
-    public float evadeImpulse = 22;
+    public float evadeImpulse = 12;
     public float attackImpulse = 5;
+    public float glideAttackImpulse = 6;
 
     public float attackGlideImpulseX = 10;
     public float attackGlideImpulseY = 4;
@@ -79,14 +83,15 @@ public class PlayerStats extends ActorStats {
     public float flyDampingY = 10;
     public float fallDamping = 20;
     public float evadeDamping = 30;
-    public float glideDampingY = 80;
+    public float glideDampingYNeg = 80;
+    public float glideDampingYPos = 10;
 
     // GlideCharge
     public float glideChargeBase = 0.1f;
     public float glideChargeMin = 0.2f;
     public float diveGlideMin = 0.4f;
-    public float glideChargeMax = 1f;
-    public float soarChargeMax = 1f;
+    public float glideChargeMax = 1.5f;
+    public float soarChargeMax = 1.5f;
 
     public PlayerStats(int maxHealth, int health, int crystals) {
         super();
@@ -96,7 +101,7 @@ public class PlayerStats extends ActorStats {
         setProjectileMaxCD(0.5f);
         setJumpMaxCD(0.75f);
         evadeMaxCD = 0.75f;
-        glideAttackMaxCD = 1.5f;
+        glideAttackMaxCD = 1.0f;
     }
 
     @Override
@@ -233,6 +238,10 @@ public class PlayerStats extends ActorStats {
         return breathUpgrade;
     }
 
+    public BreathUpgrade getBreathUpgrade2() {
+        return breathUpgrade2;
+    }
+
     public MeleeUpgrade getMeleeUpgrade() {
         return meleeUpgrade;
     }
@@ -244,6 +253,20 @@ public class PlayerStats extends ActorStats {
     public void upgrade(PlayerUpgrade upgrade) {
         if (upgrade instanceof BreathUpgrade) {
             breathUpgrade = (BreathUpgrade) upgrade;
+        } else if (upgrade instanceof MeleeUpgrade) {
+            meleeUpgrade = (MeleeUpgrade) upgrade;
+        } else if (upgrade instanceof EvadeUpgrade) {
+            evadeUpgrade = (EvadeUpgrade) upgrade;
+        }
+    }
+
+    public void upgrade(PlayerUpgrade upgrade, int slot) {
+        if (upgrade instanceof BreathUpgrade) {
+            if (slot == 0) {
+                breathUpgrade = (BreathUpgrade) upgrade;
+            } else if (slot == 1) {
+                breathUpgrade2 = (BreathUpgrade) upgrade;
+            }
         } else if (upgrade instanceof MeleeUpgrade) {
             meleeUpgrade = (MeleeUpgrade) upgrade;
         } else if (upgrade instanceof EvadeUpgrade) {

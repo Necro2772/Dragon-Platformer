@@ -8,7 +8,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.MeleeAttack;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.StaticAttack;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
 import io.github.dragonplatformer.Screen.GameContactListener;
@@ -25,7 +25,9 @@ public abstract class Projectile extends AttackEffect {
     private boolean hitProjectile = true;
     private final boolean isPlayer;
     protected final ParticleEffect effect;
+    private float effectScale = 1;
     private int hitboxFixtureIndex;
+    public float mass = 1;
 
     public Projectile(float damage, float knockback, float health, float lifetime, float x, float y,
                       float radius, ParticleEffect effect, AnimationKey animKey, EffectManager effectManager,
@@ -71,6 +73,14 @@ public abstract class Projectile extends AttackEffect {
                 + GameContactListener.FilterBits.PLAYER.getBit());
             bodyFixtureDef.filter.groupIndex = GameContactListener.FilterGroup.ENEMYATTACK.getBit();
         }
+        if (friendlyFire) {
+            bodyFixtureDef.filter.maskBits = (short) (
+                GameContactListener.FilterBits.EFFECT.getBit()
+                + GameContactListener.FilterBits.PLAYER.getBit()
+                + GameContactListener.FilterBits.ENEMY.getBit()
+            );
+            bodyFixtureDef.filter.groupIndex = 0;
+        }
 
         if (reflectOnStatic || destroyOnStatic) {
             bodyFixtureDef.filter.maskBits += GameContactListener.FilterBits.STATIC.getBit();
@@ -78,6 +88,7 @@ public abstract class Projectile extends AttackEffect {
                 bodyFixtureDef.restitution = restitution;
             }
         }
+        bodyFixtureDef.friction = 0;
 
         bodyFixtureDef.isSensor = destroyOnStatic;
 //        if (damageFixtureDef != null) {
@@ -89,6 +100,13 @@ public abstract class Projectile extends AttackEffect {
         hitboxFixtureIndex = getBody().getFixtureList().indexOf(fixture, true);
         fixture.setUserData(this);
         bodyFixtureShape.dispose();
+    }
+
+    public void setMass(float mass) {
+//        MassData massData = new MassData();
+//        massData.mass = mass;
+//        getBody().setMassData(massData);
+        this.mass = mass;
     }
 
     @Override
@@ -154,8 +172,8 @@ public abstract class Projectile extends AttackEffect {
             collideProjectile.health -= this.health;
             this.health -= damage;
             return true;
-        } else if (contactFixture.getUserData() instanceof MeleeAttack) {
-            MeleeAttack collideAttack = (MeleeAttack) contactFixture.getUserData();
+        } else if (contactFixture.getUserData() instanceof StaticAttack) {
+            StaticAttack collideAttack = (StaticAttack) contactFixture.getUserData();
             if (collideAttack.getReflect()) reflect();
             else this.health -= collideAttack.getDamage() * 1.5f;
             return collideAttack.getDamage() > 0;
@@ -200,6 +218,12 @@ public abstract class Projectile extends AttackEffect {
             }
         }
         effect.reset();
+        effect.scaleEffect(effectScale);
+    }
+
+    public void scaleEffect(float scale) {
+        this.effectScale = scale;
+        effect.scaleEffect(scale);
     }
 
     public void setHealth(float health) {

@@ -14,14 +14,15 @@ public abstract class Wyvern extends Enemy {
                   AnimationKey animKey) {
         super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, animKey);
         setHitboxShapeCircle(1f);
-        setPlayerSensorShape(new Vector2(15, 10), new Vector2(0, 0));
+        setPlayerSensorShape(new Vector2(20, 15));
         init();
         stats().setMaxHealth(3);
         stats().setCrystalLoot(10);
-        stats().setAggroRange(20);
         setDisperseDist(2);
         stats().walkSpeed = 2;
         stats().runSpeed = 4;
+        stats().setMinDst(6);
+        stats().setMaxDst(14);
         stats().setAttackCD(3f);
 
         setFlying(true);

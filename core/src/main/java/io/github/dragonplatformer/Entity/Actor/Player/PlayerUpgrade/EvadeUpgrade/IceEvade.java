@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Vector2;
 import io.github.dragonplatformer.Entity.Actor.Player.DragonElement;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.ProjectileReflect;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.ProjectileReflect;
 import io.github.dragonplatformer.Entity.EffectManager;
 
 public class IceEvade extends EvadeUpgrade {

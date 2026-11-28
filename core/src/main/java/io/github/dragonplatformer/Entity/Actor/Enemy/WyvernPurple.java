@@ -10,7 +10,7 @@ public class WyvernPurple extends Wyvern {
     public WyvernPurple(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
         super(x, y, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_PURPLE);
         stats().setMaxHealth(4);
-        stats().setAttackCD(4.5f);
+        stats().setAttackCD(3.5f);
     }
 
     @Override
@@ -22,8 +22,8 @@ public class WyvernPurple extends Wyvern {
     public void attack() {
         // Predictive, purple
         new PredictiveFireball(
-            1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 2f,
+            2, 10, 3, getBody().getPosition().x,
+            getBody().getPosition().y + getWidth() / 2f, 3.5f,
             stats().getPlayerPos(), stats().getPlayerVel(),
             effectManager, animManager, false, getBody().getWorld()
         );

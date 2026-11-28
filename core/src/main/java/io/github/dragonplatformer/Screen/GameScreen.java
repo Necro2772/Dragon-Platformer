@@ -181,6 +181,9 @@ public class GameScreen implements Screen {
                     case "wyverngold":
                         new WyvernGold(posx, posy, world, this, effectManager, animManager);
                         break;
+                    case "wyvernswoop":
+                        new WyvernSwoop(posx, posy, world, this, effectManager, animManager);
+                        break;
                     case "gargoyle":
                         new Gargoyle(posx, posy, world, this, effectManager, animManager);
                         break;
@@ -311,15 +314,15 @@ public class GameScreen implements Screen {
             }
         };
 
-        Image crystalFrame = new Image(skin.getDrawable("crystalbar_frame"));
-        Image crystalFill = new Image(skin.getDrawable("crystalbar_fill"));
-        ClippingProgressBar crystalBar = new ClippingProgressBar(
-            10, getPlayer().stats().getCrystals(), crystalFrame, crystalFill
+        Image breathFrame = new Image(skin.getDrawable("crystalbar_frame"));
+        Image breathFill = new Image(skin.getDrawable("crystalbar_fill"));
+        ClippingProgressBar breathBar = new ClippingProgressBar(
+            getPlayer().input().projectileChargeMax, getPlayer().input().getProjectileCharge(), breathFrame, breathFill
         ){
             @Override
             public void act(float delta) {
                 super.act(delta);
-                setValue(getPlayer().stats().getCrystals());
+                setValue(getPlayer().input().getProjectileCharge());
             }
         };
 
@@ -331,8 +334,8 @@ public class GameScreen implements Screen {
         )).expandX();
         statusBars.row();
         float crystalRelWidth = 0.45f;
-        statusBars.add(crystalBar).size(Value.percentWidth(crystalRelWidth, statusBars), Value.percentWidth(
-            crystalFrame.getHeight() / crystalFrame.getWidth() * crystalRelWidth, statusBars
+        statusBars.add(breathBar).size(Value.percentWidth(crystalRelWidth, statusBars), Value.percentWidth(
+            breathFrame.getHeight() / breathFrame.getWidth() * crystalRelWidth, statusBars
         ));
 
         Table statusIndicator = new Table();

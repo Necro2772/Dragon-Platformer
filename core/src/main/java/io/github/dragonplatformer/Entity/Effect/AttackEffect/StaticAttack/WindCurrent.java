@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack;
+package io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
@@ -15,7 +15,7 @@ import io.github.dragonplatformer.Entity.Entity;
 
 import java.util.ArrayList;
 
-public class WindCurrent extends MeleeAttack {
+public class WindCurrent extends StaticAttack {
     private final float windForce;
     private final ArrayList<ParticleEffect> effects = new ArrayList<>();
     private final ArrayList<Float> lifetimeArray = new ArrayList<>();
@@ -29,9 +29,11 @@ public class WindCurrent extends MeleeAttack {
         this.windForce = windforce;
         setRotation(rotationDeg);
         enableFriendlyFire();
-        getEffect(getPosition(), rotationDeg);
-        lastChainPos.set(pos);
-        lifetimeArray.add(lifetime);
+        if (lifetime > 0) {
+            getEffect(getPosition(), rotationDeg);
+            lastChainPos.set(pos);
+            lifetimeArray.add(lifetime);
+        }
         maxLifetime = lifetime;
         setHitTimer(0);
         init(size, size, new Vector2());
@@ -56,8 +58,10 @@ public class WindCurrent extends MeleeAttack {
     public boolean hit(Fixture contactFixture) {
         if (contactFixture.getUserData() instanceof Projectile || contactFixture.getUserData() instanceof Actor) {
             Entity<?> e = (Entity<?>) contactFixture.getUserData();
+            float windMult = 1;
+            if (e instanceof Projectile) windMult = 5 / ((Projectile) e).mass;
             e.applyWeightedForce(
-                new Vector2(windForce, 0).setAngleDeg(getRotation())
+                new Vector2(windForce * windMult, 0).setAngleDeg(getRotation())
             );
             if (contactFixture.getUserData() instanceof Player) {
                 Player p = (Player) contactFixture.getUserData();
@@ -68,6 +72,7 @@ public class WindCurrent extends MeleeAttack {
     }
 
     public void addChain(Vector2 pos) {
+        if (lifetime <= 0) return;
         Vector2 center = new Vector2(pos).add(lastChainPos).scl(0.5f);
         float rotation = new Vector2(pos).sub(lastChainPos).angleDeg();
         addHitboxFixture(

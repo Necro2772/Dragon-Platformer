@@ -1,14 +1,16 @@
 package io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
-import com.badlogic.gdx.graphics.g3d.particles.emitters.Emitter;
 import com.badlogic.gdx.math.Vector2;
 import io.github.dragonplatformer.Entity.Actor.Player.DragonElement;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
+import io.github.dragonplatformer.Entity.Actor.Player.PlayerState;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.PlayerUpgrade;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.WindAura;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Tornado;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.WindAura;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.WindBlast;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.WindBreathProjectile;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.VisualEffect.ProjectileShootVisual;
 import io.github.dragonplatformer.Entity.EffectManager;
 
@@ -16,6 +18,7 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
     private WindAura windAura;
     private ParticleEffect chargeEffect;
     private float charge;
+    private boolean isEvading = false;
     public EvadeUpgrade(DragonElement element, int rarity) {
         super(element, rarity);
     }
@@ -32,6 +35,17 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
     @Override
     public void act(float delta, Player player, EffectManager effectManager, AnimationManager animManager) {
         charge += delta;
+        if (player.input.evade) {
+            if (!isEvading) {
+                evadeStart(player, effectManager, animManager);
+                isEvading = true;
+            }
+        } else {
+            if (isEvading) {
+                evadeEnd(player, effectManager, animManager);
+                isEvading = false;
+            }
+        }
         if (chargeEffect != null && !chargeEffect.isComplete()) {
             chargeEffect.setPosition(player.getPosition().x, player.getPosition().y);
         }
@@ -40,29 +54,90 @@ public abstract class EvadeUpgrade extends PlayerUpgrade {
 
     public void evadeEnd(Player player, EffectManager effectManager, AnimationManager animManager) {
         player.stats().setEvading(false);
-        //windAura.destroySafe();
-        //windAura = null;
-        Vector2 dir = new Vector2(player.input().getInputDirection(), 0);
-        if (player.input().upMove) {
-            dir.y = 1;
-        } else if (player.input.downMove) {
-            dir.y = -1;
-        }
-        if (dir.isZero()) dir.x = player.getSpriteDirection();
-        dir.nor();
-        float chargeTime = 0.8f;
-        charge = Math.min(charge, chargeTime);
-        float dashForce = player.stats().evadeImpulse * charge / chargeTime;
-        player.applyTimedImpulse(dir.scl(dashForce), 0.1f);
-        player.input().setGlide(true);
-        player.stats().setGlideCharge(player.stats().getGlideCharge() + charge);
-        player.stats().chargeSoar(charge);
+        float maxCharge = 0.8f;
+        charge = Math.min(charge, maxCharge) / maxCharge;
         chargeEffect.allowCompletion();
+        if (charge < 0.2f) return;
 
-        new ProjectileShootVisual(player.getPosition().x, player.getPosition().y,
-            player.input().getInputVector().angleDeg(), effectManager, animManager, player.getBody().getWorld());
+        if (charge > 0.5f) player.input().setGlide(true);
+        Vector2 dir = new Vector2(player.getTargetPos()).sub(player.getPosition()).nor();
+        float angle = 180 - Math.min(360 - dir.angleDeg(), 180);
+        float flapForce = 10f;
+        float angleDif = dir.angleDeg(player.getBody().getLinearVelocity());
+        float windForce = flapForce;
+        float scaledCharge = charge + 1f;
+        if (angleDif < 90 || angleDif > 270) {
+            Vector2 impulse = new Vector2(
+                (Math.abs(dir.x) * -player.getBody().getLinearVelocity().x) * charge,
+                Math.max(Math.abs(dir.y) * -player.getBody().getLinearVelocity().y, 0) * charge
+            );
+            player.applyTimedImpulse(impulse, 0.1f);
+            windForce += impulse.len();
+        }
+        player.applyTimedImpulse(
+            -dir.x * flapForce * scaledCharge,
+            Math.max(-dir.y * flapForce, 0) * scaledCharge,
+            0.1f
+        );
+
+        flap(windForce, player, effectManager, animManager);
+
+        new ProjectileShootVisual(
+            player.getPosition().x, player.getPosition().y,
+            angle, effectManager, animManager, player.getBody().getWorld()
+        );
 
         player.stats().resetEvadeCD();
+    }
+
+    public void flap(float windForce, Player player, EffectManager effectManager, AnimationManager animManager) {
+        // Windforce: [10, 30) based on current physics
+        // charge: [0,1]
+        windForce /= 10;
+
+        Vector2 target = new Vector2(player.getTargetPos()).sub(player.getPosition());
+        if (target.angleDeg() < 90) {
+            target.setAngleDeg(Math.min(target.angleDeg(), 60));
+        } else {
+            target.setAngleDeg(Math.max(target.angleDeg(), 120));
+        }
+
+        if (charge < 0.8f) { // wind blast
+            float radius = 2f;
+            new WindBlast(
+                player.getPosition().add(new Vector2(radius + 1, 0).setAngleDeg(target.angleDeg())),
+                player.getPosition(), 100, radius,
+                effectManager, animManager, player.getBody().getWorld()
+            );
+        } else {
+            if (
+                player.getState() == PlayerState.GLIDE
+                || player.getState() == PlayerState.GLIDE_DIVE_TRANSITION
+                || player.getState() == PlayerState.GLIDE_SOAR_TRANSITION
+                || player.getState() == PlayerState.SOAR
+                || player.getState() == PlayerState.SOAR_GLIDE_TRANSITION
+                || player.getState() == PlayerState.DIVE
+                || player.getState() == PlayerState.DIVE_GLIDE_TRANSITION
+            ) { // wind current
+                new WindBreathProjectile(
+                    0, 16, 60, 0.8f,
+                    8.0f, 1.0f,
+                    player.getPosition().add(new Vector2(target).setLength(1)),
+                    player.getPosition().add(target), effectManager, animManager, player.getBody().getWorld()
+                );
+            } else if (player.input().upMove) { // tornado
+                new Tornado(
+                    40f, 15f, player.getPosition(), 6f,
+                    effectManager, animManager, player.getBody().getWorld()
+                );
+            } else { // vortex
+                new WindAura(
+                    player.getPosition(), 4f, 4f, 40f,
+                    effectManager, animManager, player.getBody().getWorld()
+                );
+            }
+        }
+
     }
 
     @Override

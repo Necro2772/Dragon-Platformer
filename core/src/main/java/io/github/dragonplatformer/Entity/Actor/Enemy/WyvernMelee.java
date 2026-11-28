@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.EmptyMelee;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Screen.GameScreen;
 
@@ -22,8 +22,8 @@ public class WyvernMelee extends Enemy {
         stats().setMaxHealth(3);
         stats().setCrystalLoot(2);
         stats().setAggroRange(50);
-        stats().setMinDst2(4);
-        stats().setMaxDst2(25);
+        stats().setMinDst(4);
+        stats().setMaxDst(25);
         stats().setDisperseForce(30);
         stats().walkSpeed = 3;
         stats().runSpeed = 5;

@@ -10,8 +10,8 @@ max: 200
 - Emission - 
 lowMin: 0.0
 lowMax: 0.0
-highMin: 150.0
-highMax: 150.0
+highMin: 100.0
+highMax: 100.0
 relative: false
 scalingCount: 2
 scaling0: 1.0
@@ -119,11 +119,11 @@ active: false
 - Tint - 
 colorsCount: 6
 colors0: 1.0
-colors1: 0.627451
-colors2: 0.0
-colors3: 0.64705884
-colors4: 0.0
-colors5: 0.0
+colors1: 0.9882353
+colors2: 0.9764706
+colors3: 0.07058824
+colors4: 0.0627451
+colors5: 0.0627451
 timelineCount: 2
 timeline0: 0.0
 timeline1: 0.46226415

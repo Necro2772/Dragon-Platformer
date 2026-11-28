@@ -131,19 +131,19 @@ public class AnimationManager {
                     )
                 ), Map.entry(
                     PlayerState.ATTACK_GLIDE, new AnimationWrapper(
-                        0.70f / 14,
+                        1.0f / 14,
                         atlas.findRegions(skinName + "glideattack"),
                         Animation.PlayMode.NORMAL
                     )
                 ), Map.entry(
                     PlayerState.ATTACK_SOAR, new AnimationWrapper(
-                        0.70f / 14,
+                        1.0f / 14,
                         atlas.findRegions(skinName + "soarattack"),
                         Animation.PlayMode.NORMAL
                     )
                 ), Map.entry(
                     PlayerState.ATTACK_DIVE, new AnimationWrapper(
-                        0.70f / 14,
+                        1.0f / 14,
                         atlas.findRegions(skinName + "diveattack"),
                         Animation.PlayMode.NORMAL
                     )
@@ -325,6 +325,7 @@ public class AnimationManager {
                         ))
                     ));
                     break;
+                case ENEMY_WYVERN_SWOOP:
                 case ENEMY_WYVERN:
                     enemyAnimations.put(key, Map.ofEntries(
                         Map.entry(EnemyState.IDLE, new AnimationWrapper(
@@ -375,7 +376,7 @@ public class AnimationManager {
                             Animation.PlayMode.LOOP
                         )),
                         Map.entry(EnemyState.ATTACK, new AnimationWrapper(
-                            1.5f / 14,
+                            2.0f / 14,
                             atlas.findRegions("wyvern_yellow_projectile"),
                             Animation.PlayMode.NORMAL
                         ))
@@ -394,9 +395,10 @@ public class AnimationManager {
                 case ENEMY_WYVERN_BLUE:
                 case ENEMY_WYVERN_PURPLE:
                 case ENEMY_WYVERN_GOLD:
+                case ENEMY_WYVERN_SWOOP:
                     enemyAnimationEvents.put(key, Map.ofEntries(
                         Map.entry(EnemyState.ATTACK, List.of(
-                            new AnimationEvent(0.75f, AnimationEventKey.hitframe)
+                            new AnimationEvent(0.5f, AnimationEventKey.hitframe)
                         ))
                     ));
                     break;

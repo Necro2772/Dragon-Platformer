@@ -14,7 +14,7 @@ public class WindBreath extends BreathUpgrade {
     @Override
     protected void useCharged(Player player, EffectManager effectManager, AnimationManager animManager) {
         new WindBreathProjectile(
-            0, 5, 0.5f, 3f, getBreathStartPos(player), 0.5f,
+            0, 5, 60, 0.5f, 3f, 0.5f, getBreathStartPos(player),
             player.getTargetPos(), effectManager, animManager, player.getBody().getWorld()
         );
     }
@@ -25,7 +25,7 @@ public class WindBreath extends BreathUpgrade {
     }
 
     @Override
-    protected float getCD() {
-        return 3;
+    protected float getChargeCost() {
+        return 30;
     }
 }

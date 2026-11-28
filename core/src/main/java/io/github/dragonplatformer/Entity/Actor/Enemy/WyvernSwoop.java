@@ -4,22 +4,24 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.MeleeAttack.EmptyMelee;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.EmptyMelee;
 import io.github.dragonplatformer.Screen.GameScreen;
 
 public class WyvernSwoop extends Enemy {
-
+    final Vector2 homePos = new Vector2();
     public WyvernSwoop(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
-        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN);
+        super(x, y, 1.5f, 1.5f, world, screen, effectManager, animManager, AnimationKey.ENEMY_WYVERN_SWOOP);
+        homePos.set(x, y);
         setHitboxShapeCircle(1f);
-        setPlayerSensorShape(new Vector2(15, 10), new Vector2(0, 0));
+        setPlayerSensorShape(new Vector2(26, 14));
         init();
         stats().setMaxHealth(3);
         stats().setCrystalLoot(10);
-        stats().setAggroRange(20);
         setDisperseDist(2);
-        stats().walkSpeed = 2;
-        stats().runSpeed = 4;
+        stats().walkSpeed = 4;
+        stats().runSpeed = 10;
+        stats().setMinDst(0);
+        stats().setMaxDst(6);
         stats().setAttackCD(3f);
 
         setFlying(true);
@@ -29,7 +31,6 @@ public class WyvernSwoop extends Enemy {
     public void act(float delta) {
         super.act(delta);
         if (getState() == EnemyState.DEATH) return;
-
         switch (getState()) {
             case IDLE:
                 if (stats().getComboCount() < 0) {
@@ -41,6 +42,13 @@ public class WyvernSwoop extends Enemy {
                 }
                 break;
             case ATTACK:
+                if (stateTime > 0.25f) {
+                    setMovementType(MovementType.LINE);
+                    setSpeed(30);
+                    setAcceleration(60, 10);
+                } else {
+                    setSpeed(4);
+                }
                 break;
         }
     }
@@ -48,12 +56,22 @@ public class WyvernSwoop extends Enemy {
     @Override
     public void beginState() {
         super.beginState();
-        switch (getState()) {
-            case IDLE:
-                break;
-            case ATTACK:
-                stats().incrementComboCount();
-                break;
+        if (getState() == EnemyState.ATTACK) {
+            spawnPos().set(getPosition());
+            setFloating(true);
+            setFlying(false);
+            stats().incrementComboCount();
+        }
+    }
+
+    @Override
+    protected void endState() {
+        super.endState();
+        if (getState() == EnemyState.ATTACK) {
+            spawnPos().set(homePos);
+            setTrackPlayer(true);
+            setFloating(false);
+            setFlying(true);
         }
     }
 
@@ -66,7 +84,11 @@ public class WyvernSwoop extends Enemy {
     }
 
     private void attack() {
-
+        setTrackPlayer(false);
+        new EmptyMelee(
+            1, 10, 1f, 2f, new Vector2(),
+            effectManager, animManager, getBody()
+        );
     }
 
     @Override
