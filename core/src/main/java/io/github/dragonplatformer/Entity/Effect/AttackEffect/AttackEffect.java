@@ -27,6 +27,7 @@ public abstract class AttackEffect extends Effect {
     private final ArrayList<Fixture> hitFixturesRemove = new ArrayList<>();
     private float hitStun = 0.1f;
     public boolean friendlyFire = false;
+    protected HitEffect hitEffect = () -> {};
 
     public AttackEffect(float damage, float knockback, float lifetime, float x, float y, float width, float height,
                         AnimationKey animKey, EffectManager effectManager, AnimationManager animManager, World world) {
@@ -63,6 +64,10 @@ public abstract class AttackEffect extends Effect {
 
     public int getHitGroup() {
         return hitGroup;
+    }
+
+    public void setHitEffect(HitEffect effect) {
+        this.hitEffect = effect;
     }
 
     @Override
@@ -102,7 +107,7 @@ public abstract class AttackEffect extends Effect {
         return new Vector2(positionOffset);
     }
 
-    protected void enableFriendlyFire() {
+    public void enableFriendlyFire() {
         friendlyFire = true;
     }
 
@@ -160,11 +165,13 @@ public abstract class AttackEffect extends Effect {
                         actor.setHitStunTimer(hitstun);
                         actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
                         if (sweetspot) sweetspotHitEffect();
+                        hitEffect.hit();
                         return true;
                     } else return false;
                 } else return false;
             }
         }
+        hitEffect.hit();
         return true;
     }
 
@@ -216,5 +223,9 @@ public abstract class AttackEffect extends Effect {
     public AttackEffect setSpawnDelay(float spawnDelay) {
         super.setSpawnDelay(spawnDelay);
         return this;
+    }
+
+    public interface HitEffect {
+        void hit();
     }
 }

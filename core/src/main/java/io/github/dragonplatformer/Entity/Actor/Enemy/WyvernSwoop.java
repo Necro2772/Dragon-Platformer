@@ -5,7 +5,7 @@ import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.EmptyMelee;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class WyvernSwoop extends Enemy {
     final Vector2 homePos = new Vector2();

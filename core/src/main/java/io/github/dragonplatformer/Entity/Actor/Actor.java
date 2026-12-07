@@ -3,8 +3,8 @@ package io.github.dragonplatformer.Entity.Actor;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import io.github.dragonplatformer.Entity.*;
-import io.github.dragonplatformer.Screen.GameContactListener;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 import java.util.List;
 import java.util.Map;

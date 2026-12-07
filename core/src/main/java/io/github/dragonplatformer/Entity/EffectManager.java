@@ -48,11 +48,16 @@ public class EffectManager {
 
     private final ParticleEffectPool enemyDeathPool;
     private final ParticleEffectPool glidePool;
+    private final ParticleEffectPool jumpWindPool;
     private final ParticleEffectPool flapWindPool;
     private final ParticleEffectPool projectileShootPool;
     private final ParticleEffectPool portalPool;
 
     private final ParticleEffectPool glideChargePool;
+
+    private final ParticleEffectPool glideCharge1Pool;
+    private final ParticleEffectPool glideCharge2Pool;
+    private final ParticleEffectPool glideCharge3Pool;
 
     private final Array<PooledEffect> effects;
 
@@ -95,10 +100,15 @@ public class EffectManager {
 
         glideChargePool = initPool("glidecharge.p", atlas, 1, 2);
 
+        glideCharge1Pool = initPool("glidewind1.p", atlas, 1, 2);
+        glideCharge2Pool = initPool("glidewind2.p", atlas, 1, 2);
+        glideCharge3Pool = initPool("glidewind3.p", atlas, 1, 2);
+
         glideAttackPool = initPool("glideattack.p", atlas, 1, 3);
         meleeHitPool = initPool("meleehit.p", atlas, 10, 20);
         enemyDeathPool = initPool("enemydeath.p", atlas, 5, 10);
         glidePool = initPool("glidewind.p", atlas, 1, 2);
+        jumpWindPool = initPool("jumpwind.p", atlas, 2, 10);
         flapWindPool = initPool("flapwind.p", atlas, 2, 10);
         projectileShootPool = initPool("projectileshoot.p", atlas, 2, 5);
         portalPool = initPool("portal.p", atlas, 2, 5);
@@ -116,6 +126,18 @@ public class EffectManager {
         PooledEffect effect = pool.obtain();
         effects.add(effect);
         return effect;
+    }
+
+    public PooledEffect obtainGlideCharge1() {
+        return obtainEffect(glideCharge1Pool);
+    }
+
+    public PooledEffect obtainGlideCharge2() {
+        return obtainEffect(glideCharge2Pool);
+    }
+
+    public PooledEffect obtainGlideCharge3() {
+        return obtainEffect(glideCharge3Pool);
     }
 
     public PooledEffect obtainWindCurrent() {
@@ -248,6 +270,10 @@ public class EffectManager {
 
     public PooledEffect obtainGlide() {
         return obtainEffect(glidePool);
+    }
+
+    public PooledEffect obtainJumpWind() {
+        return obtainEffect(jumpWindPool);
     }
 
     public PooledEffect obtainFlapWind() {

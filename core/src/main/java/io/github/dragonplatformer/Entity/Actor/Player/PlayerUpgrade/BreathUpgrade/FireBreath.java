@@ -25,8 +25,8 @@ public class FireBreath extends BreathUpgrade {
             startAngle + spreadAngle * (float) Math.random() - spreadAngle / 2
         );
         new FireStream(
-            0.1f, 0, 1, 1.0f, getBreathStartPos(player),
-            1.0f, spreadVec.add(startPos), effectManager, animManager, player.getBody().getWorld()
+            0.1f, 0, 1, 0.6f, getBreathStartPos(player).add(0, 0.2f),
+            0.8f, spreadVec.add(startPos), effectManager, animManager, player.getBody().getWorld()
         );
     }
 

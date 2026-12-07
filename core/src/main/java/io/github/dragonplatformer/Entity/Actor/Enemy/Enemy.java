@@ -10,8 +10,8 @@ import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Effect.Loot.Crystal;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
-import io.github.dragonplatformer.Screen.GameContactListener;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 import java.util.ArrayList;
 
@@ -178,12 +178,16 @@ public abstract class Enemy extends Actor<EnemyState> {
 
     @Override
     public void death() {
+        // TODO: cap spawn rate so these don't all overlap and cause physics to happen
         for (int i = 0; i < stats().getCrystalLoot(); i++) {
-            Crystal loot = new Crystal(getBody().getPosition().x, getBody().getPosition().y, 1f, 1f,
-                getBody().getWorld(), effectManager, animManager);
+            Crystal loot = new Crystal(
+                (float) (getBody().getPosition().x + (Math.random() - 0.5f) * getWidth()),
+                (float) (getBody().getPosition().y + (Math.random() - 0.5f) * getHeight()), 1f, 1f,
+                getBody().getWorld(), effectManager, animManager
+            );
             float impulse = (float) Math.random() * 10 + 3;
             Vector2 dir = new Vector2((float) (Math.random() * 10 - 5), 3).nor();
-            loot.getBody().applyLinearImpulse(dir.scl(impulse), new Vector2(0, 0), true);
+            loot.applyWeightedImpulse(dir.scl(impulse));
         }
         new EnemyDeathVisual(getBody().getPosition().x, getBody().getPosition().y, effectManager, animManager, getBody().getWorld());
         destroy();

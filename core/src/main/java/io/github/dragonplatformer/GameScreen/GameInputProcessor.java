@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Screen;
+package io.github.dragonplatformer.GameScreen;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputProcessor;
@@ -39,6 +39,9 @@ public class GameInputProcessor implements InputProcessor {
                 break;
             case Input.Keys.SHIFT_LEFT:
             case Input.Keys.V:
+                player.input.setFlap(true);
+                break;
+            case Input.Keys.CONTROL_LEFT:
                 player.input.setEvade(true);
                 break;
             case Input.Keys.E:
@@ -76,6 +79,9 @@ public class GameInputProcessor implements InputProcessor {
                 break;
             case Input.Keys.SHIFT_LEFT:
             case Input.Keys.V:
+                player.input.setFlap(false);
+                break;
+            case Input.Keys.CONTROL_LEFT:
                 player.input.setEvade(false);
                 break;
             case Input.Keys.E:

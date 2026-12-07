@@ -9,11 +9,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerStats;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.FireBreath;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.FireSpreadBreath;
-import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgrade.WindBreath;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.DefaultEvade;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.MeleeUpgrade.DefaultMelee;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends Game {

@@ -1,6 +1,5 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile;
 
-import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.Fixture;
@@ -9,7 +8,7 @@ import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Actor.Enemy.Enemy;
 import io.github.dragonplatformer.Entity.Actor.Enemy.EnemyState;
-import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
 
 import java.util.ArrayList;
 

@@ -56,9 +56,11 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
 
             player.applyWeightedImpulse(player.getPosition().sub(player.getTargetPos())
                 .setLength(getRecoil(player)));
-            new ProjectileShootVisual(pos.x - player.getSpriteDirection(), pos.y,
-                player.getPosition().sub(player.getTargetPos()).angleDeg(),
-                effectManager, animManager, player.getBody().getWorld());
+            if (getRecoil(player) > 1f) {
+                new ProjectileShootVisual(pos.x - player.getSpriteDirection(), pos.y,
+                    player.getPosition().sub(player.getTargetPos()).angleDeg(),
+                    effectManager, animManager, player.getBody().getWorld());
+            }
             //player.stats().resetProjectileCD();
             player.input().useProjectileCharge(getChargeCost());
         } else {

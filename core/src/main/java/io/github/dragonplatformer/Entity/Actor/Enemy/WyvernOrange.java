@@ -7,7 +7,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Fireball;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class WyvernOrange extends Wyvern {
     public WyvernOrange(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {
@@ -26,7 +26,7 @@ public class WyvernOrange extends Wyvern {
         // Linear, orange
         new Fireball(
             1, 5, 1, getBody().getPosition().x,
-            getBody().getPosition().y + getWidth() / 2f, 1f,
+            getBody().getPosition().y + getWidth() / 2f, 0.8f,
             new Vector2(stats().getPlayerPos()),
             effectManager, animManager, false, getBody().getWorld()
         );

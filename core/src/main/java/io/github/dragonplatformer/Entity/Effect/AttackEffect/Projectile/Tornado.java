@@ -7,6 +7,7 @@ import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.WindCurrent;
 
 public class Tornado extends Projectile {
     final float windForce;
@@ -38,10 +39,12 @@ public class Tornado extends Projectile {
     @Override
     public boolean hit(Fixture contactFixture) {
         if (contactFixture.getUserData() instanceof Projectile || contactFixture.getUserData() instanceof Actor) {
+            if (contactFixture.getUserData() instanceof WindBreathProjectile) return false;
             Entity<?> e = (Entity<?>) contactFixture.getUserData();
             float windMult = 1;
             if (e instanceof Projectile) windMult = 5 / ((Projectile) e).mass;
-            float horizontalMult = -(e.getPosition().x - getPosition().x) / getWidth();
+            float horizontalMult = (float) -Math.sin(Math.acos((e.getPosition().x - getPosition().x) / getWidth()));
+            if (e.getPosition().x < getPosition().x) horizontalMult *= -1;
             e.applyWeightedForce(
                 new Vector2(windForce * windMult * horizontalMult, windForce * 0.25f)
             );

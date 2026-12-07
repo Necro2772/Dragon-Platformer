@@ -9,6 +9,7 @@ import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Projectile;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.WindBreathProjectile;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.Entity;
 
@@ -49,6 +50,7 @@ public class WindAura extends StaticAttack {
     @Override
     public boolean hit(Fixture contactFixture) {
         if (contactFixture.getUserData() instanceof Projectile || contactFixture.getUserData() instanceof Actor) {
+            if (contactFixture.getUserData() instanceof WindBreathProjectile) return false;
             Entity<?> e = (Entity<?>) contactFixture.getUserData();
             float windMult = 1;
             if (e instanceof Projectile) windMult = 5 / ((Projectile) e).mass;

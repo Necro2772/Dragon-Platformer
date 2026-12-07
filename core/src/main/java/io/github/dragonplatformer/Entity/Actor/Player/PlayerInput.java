@@ -12,6 +12,7 @@ public class PlayerInput {
     public boolean guard = false;
     public boolean evadeDash = false;
     public boolean evade = false;
+    public boolean flap = false;
     public boolean useProjectile = false;
     public boolean useProjectile2 = false;
     public boolean useMelee = false;
@@ -25,7 +26,8 @@ public class PlayerInput {
     private int direction = 1;
     private Vector2 cursor = new Vector2();
 
-    public PlayerInput() {}
+    public PlayerInput() {
+    }
 
     public void update(float delta) {
         if (projectileCharge < projectileChargeMax) {
@@ -91,6 +93,10 @@ public class PlayerInput {
 
     public void setEvade(boolean evade) {
         this.evade = evade;
+    }
+
+    public void setFlap(boolean flap) {
+        this.flap = flap;
     }
 
     public boolean getEvadeDash() {

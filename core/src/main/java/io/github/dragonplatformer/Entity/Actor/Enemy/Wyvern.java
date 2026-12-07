@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public abstract class Wyvern extends Enemy {
     private ParticleEffect projectileChargeEffect;
@@ -44,7 +44,9 @@ public abstract class Wyvern extends Enemy {
                 }
                 break;
             case ATTACK:
-                projectileChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
+                if (projectileChargeEffect != null) {
+                    projectileChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
+                }
                 break;
         }
     }
@@ -58,8 +60,9 @@ public abstract class Wyvern extends Enemy {
             case ATTACK:
                 stats().incrementComboCount();
                 projectileChargeEffect = getProjectileChargeEffect();
-                projectileChargeEffect.start();
+                projectileChargeEffect.reset();
                 projectileChargeEffect.setPosition(getPosition().x + 0.7f * getSpriteDirection(), getPosition().y);
+                projectileChargeEffect.start();
                 break;
         }
     }
@@ -68,7 +71,8 @@ public abstract class Wyvern extends Enemy {
     protected void onAnimEvent(AnimationEvent animEvent) {
         super.onAnimEvent(animEvent);
         if (animEvent.event == AnimationEventKey.hitframe) {
-            projectileChargeEffect.allowCompletion();
+            if (projectileChargeEffect != null) projectileChargeEffect.allowCompletion();
+            projectileChargeEffect = null;
             attack();
         }
     }
@@ -79,7 +83,8 @@ public abstract class Wyvern extends Enemy {
         if (result) {
             if (getState() == EnemyState.ATTACK) {
                 setState(EnemyState.IDLE);
-                projectileChargeEffect.allowCompletion();
+                if (projectileChargeEffect != null) projectileChargeEffect.allowCompletion();
+                projectileChargeEffect = null;
             }
         }
         return result;

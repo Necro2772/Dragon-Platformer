@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
-import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
 import io.github.dragonplatformer.Utils.Utils;
 
 import java.util.ArrayList;
@@ -341,7 +341,7 @@ public abstract class Entity<T extends EntityState> {
      * @return position vector
      */
     public Vector2 getPosition() {
-        return new Vector2(this.getBody().getPosition());
+        return new Vector2(getBody().getPosition());
     }
 
     /**

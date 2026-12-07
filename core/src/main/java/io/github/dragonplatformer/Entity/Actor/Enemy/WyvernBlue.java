@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.AcceleratingFireball;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class WyvernBlue extends Wyvern {
     public WyvernBlue(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {

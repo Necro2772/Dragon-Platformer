@@ -1,4 +1,5 @@
 package io.github.dragonplatformer.Entity.Actor.Player;
+import com.badlogic.gdx.math.Vector2;
 import io.github.dragonplatformer.Entity.Actor.ActorStats;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.DefaultEvade;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.EvadeUpgrade.EvadeUpgrade;
@@ -25,20 +26,27 @@ public class PlayerStats extends ActorStats {
     private int crystals;
     private float soarCharge = 0;
     private float glideCharge = 0;
+    private float windCharge = 0;
     private boolean evading = false;
     private boolean iFramesActive = false;
     private boolean attackBoost = false;
     public float evadeStartLag = 0.3f;
 
+    public int glideLevel = 0;
+    public boolean glideLevelChanged = false;
+    public static final float windChargeLevel1 = 4;
+    public static final float windChargeLevel2 = 7;
+    public static final float windChargeMax = 10;
+
     // Movement Stats
-    public float groundVelX = 8;
-    public float glideVelX = 14;
-    public float glideVelY = -3;
+    public float groundVelX = 6;
+    public float glideVelX = 8;
+    public float glideVelY = -2;
     public float flyVelX = 6;
-    public float diveVelX = 4;
-    public float diveVelY = 40;
-    public float soarVelX = 6;
-    public float soarVelY = 16;
+    public float diveVelX = 3;
+    public float diveVelY = 20;
+    public float soarVelX = 4;
+    public float soarVelY = 10;
     public float evadeVelX = 0;
 
     public float groundAccX = 60;
@@ -59,8 +67,8 @@ public class PlayerStats extends ActorStats {
     public float glideImpulseY = 6;
     public float diveImpulseY = 2;
     public float soarImpulseY = 10;
-    public float jumpImpulseAir = 14;
-    public float jumpImpulseGround = jumpImpulseAir + 2;
+    public float jumpImpulseAir = 10;
+    public float jumpImpulseGround = jumpImpulseAir + 4;
     public float evadeImpulse = 12;
     public float attackImpulse = 5;
     public float glideAttackImpulse = 6;
@@ -111,6 +119,11 @@ public class PlayerStats extends ActorStats {
         if (getJumpCD() > 0) setJumpCD(getJumpCD() - delta);
         if (getEvadeCD() > 0) setEvadeCD(getEvadeCD() - delta);
         if (glideAttackCD > 0) glideAttackCD -= delta;
+        if (windCharge > 0) setWindCharge(getWindCharge() - delta);
+    }
+
+    public Vector2 getGlideVel() {
+        return new Vector2(glideVelX * (windCharge + 1), glideVelY);
     }
 
     public void resetProjectileCD() {
@@ -280,5 +293,27 @@ public class PlayerStats extends ActorStats {
 
     public void setAttackBoost(boolean attackBoost) {
         this.attackBoost = attackBoost;
+    }
+
+    public void setGlideLevel(int glideLevel) {
+        if (this.glideLevel != glideLevel) glideLevelChanged = true;
+        this.glideLevel = glideLevel;
+    }
+
+    public float getWindCharge() {
+        return windCharge;
+    }
+
+    public void setWindCharge(float windCharge) {
+        this.windCharge = Math.min(windCharge, 10);
+        if (this.windCharge > windChargeLevel2) {
+            setGlideLevel(3);
+        } else if (this.windCharge > windChargeLevel1) {
+            setGlideLevel(2);
+        } else if (this.windCharge > 0) {
+            setGlideLevel(1);
+        } else {
+            setGlideLevel(0);
+        }
     }
 }

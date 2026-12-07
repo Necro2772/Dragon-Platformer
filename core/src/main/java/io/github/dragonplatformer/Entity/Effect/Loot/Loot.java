@@ -6,7 +6,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.Effect;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
 
 public abstract class Loot extends Effect {
     private boolean looted = false;
@@ -22,7 +22,7 @@ public abstract class Loot extends Effect {
         this.value = value;
 
         CircleShape collisionShape = new CircleShape();
-        collisionShape.setRadius (width / 2f);
+        collisionShape.setRadius(width / 2f);
         FixtureDef fixtureDef = new FixtureDef();
         fixtureDef.shape = collisionShape;
         fixtureDef.density = 1f;

@@ -4,8 +4,7 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.ArcingProjectile;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.BouncingFireball;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class WyvernGold extends Wyvern {
     public WyvernGold(float x, float y, World world, GameScreen screen, EffectManager effectManager, AnimationManager animManager) {

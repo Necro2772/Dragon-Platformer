@@ -18,15 +18,14 @@ public class FireStream extends Projectile {
         super(damage, knockback, health, lifetime, position.x, position.y, radius * 2, radius * 2, effectManager.obtainFireball(),
             AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
         setCollisionAsCircle(radius, new Vector2());
-        setReflectOnStatic();
         setPassThroughEnemies();
 
         setTargetPos(new Vector2(targetPos));
         setAutoMove(true);
         setMovementType(MovementType.LINE);
-        setSpeed(30);
-        setAcceleration(10);
-        setMass(0.4f);
+        setSpeed(26);
+        setAcceleration(0);
+        setMass(0.6f);
         init();
     }
 

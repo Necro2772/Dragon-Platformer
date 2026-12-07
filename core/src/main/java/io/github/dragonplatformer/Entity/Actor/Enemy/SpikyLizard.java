@@ -6,7 +6,7 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.Slash;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class SpikyLizard extends Enemy {
     private float attackCD = 0;

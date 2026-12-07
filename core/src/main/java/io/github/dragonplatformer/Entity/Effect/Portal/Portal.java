@@ -7,8 +7,8 @@ import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Effect.Effect;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameContactListener;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class Portal extends Effect {
     public final String destination;

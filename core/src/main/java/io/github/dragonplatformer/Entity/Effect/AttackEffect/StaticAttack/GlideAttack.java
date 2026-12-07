@@ -11,7 +11,7 @@ import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
 import io.github.dragonplatformer.Utils.SweetspotCallback;
 import io.github.dragonplatformer.Utils.Utils;
 

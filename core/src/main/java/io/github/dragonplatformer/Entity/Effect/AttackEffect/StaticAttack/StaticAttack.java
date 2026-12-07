@@ -12,7 +12,7 @@ import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.VisualEffect.MeleeHitVisual;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
 import io.github.dragonplatformer.Utils.Utils;
 
 import java.util.ArrayList;

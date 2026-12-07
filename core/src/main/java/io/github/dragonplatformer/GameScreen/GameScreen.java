@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Screen;
+package io.github.dragonplatformer.GameScreen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -31,7 +31,6 @@ import io.github.dragonplatformer.Entity.Effect.Portal.Portal;
 import io.github.dragonplatformer.Main;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 
 public class GameScreen implements Screen {
@@ -357,14 +356,14 @@ public class GameScreen implements Screen {
                         "Crystals: %d%n" +
                         "Glide Charge: %.2f%n" +
                         "Soar Charge: %.2f%n" +
-                        "Glide: %s%n" +
+                        "Wind Charge: %.2f%n" +
                         "Evade Window: %s%n" +
                         "Intangible: %s%n" +
                         "VelX: %.2f%n" +
                         "VelY: %.2f%n",
                     gameTime, player.getState(), player.getStateTime(),
                     player.stats().getHealth(), player.stats().getCrystals(), player.stats().getGlideCharge(),
-                    player.stats().getSoarCharge(), player.input().glide, player.stats().isEvading(), player.stats().isIntangible(),
+                    player.stats().getSoarCharge(), player.stats().getWindCharge(), player.stats().isEvading(), player.stats().isIntangible(),
                     player.getBody().getLinearVelocity().x, player.getBody().getLinearVelocity().y
                 ));
             }

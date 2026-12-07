@@ -11,7 +11,8 @@ import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.StaticAttack;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
-import io.github.dragonplatformer.Screen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
+import io.github.dragonplatformer.Utils.Utils;
 
 public abstract class Projectile extends AttackEffect {
     private float health;
@@ -26,7 +27,7 @@ public abstract class Projectile extends AttackEffect {
     private final boolean isPlayer;
     protected final ParticleEffect effect;
     private float effectScale = 1;
-    private int hitboxFixtureIndex;
+    private int hitboxFixtureIndex = -1;
     public float mass = 1;
 
     public Projectile(float damage, float knockback, float health, float lifetime, float x, float y,
@@ -107,6 +108,21 @@ public abstract class Projectile extends AttackEffect {
 //        massData.mass = mass;
 //        getBody().setMassData(massData);
         this.mass = mass;
+    }
+
+    @Override
+    public void enableFriendlyFire() {
+        super.enableFriendlyFire();
+        if (hitboxFixtureIndex != -1) {
+            Filter hitboxFilter = getBody().getFixtureList().get(hitboxFixtureIndex).getFilterData();
+            hitboxFilter.maskBits = (short) (
+                GameContactListener.FilterBits.EFFECT.getBit()
+                    + GameContactListener.FilterBits.PLAYER.getBit()
+                    + GameContactListener.FilterBits.ENEMY.getBit()
+            );
+            hitboxFilter.groupIndex = 0;
+            getBody().getFixtureList().get(hitboxFixtureIndex).setFilterData(hitboxFilter);
+        }
     }
 
     @Override
@@ -209,16 +225,7 @@ public abstract class Projectile extends AttackEffect {
     @Override
     public void setRotation(float rotation) {
         super.setRotation(rotation);
-        for (ParticleEmitter emitter : effect.getEmitters()) {
-            if (emitter.getSpawnShape().getShape() == ParticleEmitter.SpawnShape.line) {
-                Vector2 spawnVec = new Vector2(emitter.getSpawnWidth().getHighMin(), emitter.getSpawnHeight().getHighMin());
-                spawnVec.setAngleDeg(rotation + 180);
-                emitter.getSpawnWidth().setHigh(spawnVec.x);
-                emitter.getSpawnHeight().setHigh(spawnVec.y);
-            }
-        }
-        effect.reset();
-        effect.scaleEffect(effectScale);
+        Utils.rotateParticleEffect(effect, rotation, effectScale);
     }
 
     public void scaleEffect(float scale) {

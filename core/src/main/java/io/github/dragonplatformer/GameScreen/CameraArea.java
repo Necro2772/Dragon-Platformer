@@ -1,4 +1,4 @@
-package io.github.dragonplatformer.Screen;
+package io.github.dragonplatformer.GameScreen;
 
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;

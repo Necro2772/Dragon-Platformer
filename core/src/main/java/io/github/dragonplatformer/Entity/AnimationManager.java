@@ -78,9 +78,15 @@ public class AnimationManager {
                         Animation.PlayMode.LOOP
                     )
                 ), Map.entry(
+                    PlayerState.FLAP, new AnimationWrapper(
+                        0.5f/20f,
+                        atlas.findRegions(skinName + "flap"),
+                        Animation.PlayMode.NORMAL
+                    )
+                ), Map.entry(
                     PlayerState.EVADE, new AnimationWrapper(
-                        1/28f,
-                        atlas.findRegions(skinName + "fly"),
+                        1.0f/20f,
+                        atlas.findRegions(skinName + "evade"),
                         Animation.PlayMode.LOOP
                     )
                 ), Map.entry(

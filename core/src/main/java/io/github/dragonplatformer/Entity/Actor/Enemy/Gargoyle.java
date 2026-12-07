@@ -7,8 +7,8 @@ import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.EmptyMelee;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameContactListener;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 
 public class Gargoyle extends Enemy {
     private final float idleWait;

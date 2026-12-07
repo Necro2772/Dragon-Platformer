@@ -2,7 +2,6 @@ package io.github.dragonplatformer.Entity.Actor.Player;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
@@ -13,16 +12,16 @@ import io.github.dragonplatformer.Entity.Actor.Enemy.Enemy;
 import io.github.dragonplatformer.Entity.Effect.Loot.Loot;
 import io.github.dragonplatformer.Entity.Effect.Loot.LootType;
 import io.github.dragonplatformer.Entity.EffectManager;
-import io.github.dragonplatformer.Screen.GameContactListener;
-import io.github.dragonplatformer.Screen.GameScreen;
+import io.github.dragonplatformer.GameScreen.GameContactListener;
+import io.github.dragonplatformer.GameScreen.GameScreen;
 import io.github.dragonplatformer.Utils.Utils;
 
 public class Player extends Actor<PlayerState> {
     public final PlayerInput input = new PlayerInput();
     private final int itemPickupFixtureIndex;
-//    private final int evadeFixtureIndex;
+    private final int evadeFixtureIndex;
     private int enemyContact = 0;
-//    private int evadeContact = 0;
+    private int evadeContact = 0;
     private Enemy enemyContactEntity;
     private ParticleEffect glideEffect;
     private final ParticleEffect cursorEffect;
@@ -50,17 +49,20 @@ public class Player extends Actor<PlayerState> {
         itemPickupFixtureIndex = getBody().getFixtureList().indexOf(itemPickupFixture, true);
         itemPickupShape.dispose();
 
-//        FixtureDef evadeDef = new FixtureDef();
-//        evadeDef.isSensor = true;
-//        CircleShape evadeShape = new CircleShape();
-//        evadeShape.setRadius(2);
-//        evadeDef.shape = evadeShape;
-//        Fixture evadeFixture = getBody().createFixture(evadeDef);
-//        evadeFixture.setUserData(this);
-//        evadeFixture.getFilterData().categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
-//        evadeFixture.getFilterData().maskBits = GameContactListener.FilterBits.EFFECT.getBit();
-//        evadeFixtureIndex = getBody().getFixtureList().indexOf(evadeFixture, true);
-//        evadeShape.dispose();
+        FixtureDef evadeDef = new FixtureDef();
+        evadeDef.isSensor = true;
+        CircleShape evadeShape = new CircleShape();
+        evadeShape.setRadius(2.5f);
+        evadeShape.setPosition(getHitboxPosition());
+//        PolygonShape evadeShape = new PolygonShape();
+//        evadeShape.setAsBox(0.2f, 2.0f);
+        evadeDef.shape = evadeShape;
+        Fixture evadeFixture = getBody().createFixture(evadeDef);
+        evadeFixture.setUserData(this);
+        evadeFixture.getFilterData().categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
+        evadeFixture.getFilterData().maskBits = GameContactListener.FilterBits.EFFECT.getBit();
+        evadeFixtureIndex = getBody().getFixtureList().indexOf(evadeFixture, true);
+        evadeShape.dispose();
 
         state = PlayerState.IDLE;
         cursorEffect = effectManager.obtainChargeFirePlayer();
@@ -82,21 +84,51 @@ public class Player extends Actor<PlayerState> {
             stats().getMeleeUpgrade().hitEffect(this, effectManager, animManager);
             input().resetMeleeHit();
         }
-        if (input().isGliding()) {
-            if (glideEffect == null) {
-                glideEffect = effectManager.obtainGlide();
-                glideEffect.start();
-                for (ParticleEmitter emitter : glideEffect.getEmitters()) {
-                    emitter.setContinuous(true);
-                }
+
+        if (stats().glideLevelChanged) {
+            if (glideEffect != null) glideEffect.allowCompletion();
+            switch (stats().glideLevel) {
+                case 1:
+                    glideEffect = effectManager.obtainGlideCharge1();
+                    glideEffect.start();
+                    break;
+                case 2:
+                    glideEffect = effectManager.obtainGlideCharge2();
+                    glideEffect.start();
+                    break;
+                case 3:
+                    glideEffect = effectManager.obtainGlideCharge3();
+                    glideEffect.start();
+                    break;
+                default:
+                    break;
             }
-            Vector2 pos = getPosition();
-            glideEffect.setPosition(pos.x, pos.y);
-        } else {
-            if (glideEffect != null) {
-                glideEffect.allowCompletion();
-                glideEffect = null;
-            }
+            stats().glideLevelChanged = false;
+        }
+        if (glideEffect != null && !glideEffect.isComplete()) {
+            glideEffect.setPosition(getPosition().x, getPosition().y);
+        }
+
+//        if (input().isGliding()) {
+//            if (glideEffect == null) {
+//                glideEffect = effectManager.obtainGlide();
+//                glideEffect.start();
+//                for (ParticleEmitter emitter : glideEffect.getEmitters()) {
+//                    emitter.setContinuous(true);
+//                }
+//            }
+//            Vector2 pos = getPosition();
+//            glideEffect.setPosition(pos.x, pos.y);
+//        } else {
+//            if (glideEffect != null) {
+//                glideEffect.allowCompletion();
+//                glideEffect = null;
+//            }
+//        }
+        if (getState() == PlayerState.EVADE && evadeContact > 0) {
+            setState(PlayerState.EVADE_UP);
+            stats().resetEvadeCD();
+            stats().getEvadeUpgrade().use(this, effectManager, animManager);
         }
         stats().getMeleeUpgrade().act(delta, this, effectManager, animManager);
         stats().getBreathUpgrade().act(delta, this, effectManager, animManager);
@@ -164,7 +196,7 @@ public class Player extends Actor<PlayerState> {
         }
 
         if ((input().evade && stats().getEvadeCD() <= 0) || (getState() == PlayerState.EVADE && getStateTime() < stats().evadeStartLag)) {
-//            nextState = PlayerState.EVADE;
+            nextState = PlayerState.EVADE;
         } else if (getState() == PlayerState.EVADE) {
             if (input().upMove) {
                 nextState = PlayerState.SOAR;
@@ -235,7 +267,8 @@ public class Player extends Actor<PlayerState> {
             case DIVE_GLIDE_TRANSITION:
             case SOAR_GLIDE_TRANSITION:
             case EVADE_HORIZONTAL:
-                maxVel.set(stats().glideVelX, stats().glideVelY);
+            case FLAP:
+                maxVel.set(stats().getGlideVel());
                 accel.set(stats().glideAccX, stats().glideAccY);
                 if (vel.y < 0) damping().y = stats().glideDampingYNeg;
                 else damping().y = stats().glideDampingYPos;
@@ -243,7 +276,8 @@ public class Player extends Actor<PlayerState> {
                 stats().chargeSoar(delta / 5);
 
                 if (input().getInputDirection() * getBody().getLinearVelocity().x <= 0) {
-                    stats().setGlideCharge(stats().getGlideCharge() - delta * 2);
+                    input().setGlide(false);
+//                    stats().setGlideCharge(stats().getGlideCharge() - delta * 2);
                 }
                 break;
             case EVADE:
@@ -335,7 +369,7 @@ public class Player extends Actor<PlayerState> {
                 applyTimedImpulse(0, jumpForce - vel.y * 0.8f, 0.3f);
                 input().numJumps--;
                 stats().resetJumpCD();
-                ParticleEffect wingFlapEffect = effectManager.obtainFlapWind();
+                ParticleEffect wingFlapEffect = effectManager.obtainJumpWind();
                 wingFlapEffect.setPosition(getPosition().x, getPosition().y);
                 wingFlapEffect.reset();
                 break;
@@ -357,7 +391,7 @@ public class Player extends Actor<PlayerState> {
                 applyTimedImpulse(0, stats().soarImpulseY, 0.3f);
                 break;
             case EVADE:
-                stats().getEvadeUpgrade().evadeStart(this, effectManager, animManager);
+//                stats().getEvadeUpgrade().flapStart(this, effectManager, animManager);
                 break;
             case EVADE_HORIZONTAL:
             case EVADE_UP:
@@ -384,7 +418,7 @@ public class Player extends Actor<PlayerState> {
         if (stats().isEvading()) stats().setEvading(false);
         if (stats().isiFramesActive()) stats().setiFramesActive(false);
         if (getState() == PlayerState.EVADE) {
-            stats().getEvadeUpgrade().evadeEnd(this, effectManager, animManager);
+//            stats().getEvadeUpgrade().flapEnd(this, effectManager, animManager);
         }
     }
 
@@ -443,8 +477,8 @@ public class Player extends Actor<PlayerState> {
                     loot.setLooted();
                 }
             }
-//        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
-//            evadeContact++;
+        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
+            evadeContact++;
         } else if (getBody().getFixtureList().indexOf(entityFixture, true) == itemPickupFixtureIndex) {
             Loot item = (Loot) contactFixture.getUserData();
             item.moveToPlayer(getBody().getPosition());
@@ -467,8 +501,8 @@ public class Player extends Actor<PlayerState> {
             if (contactFixture.getUserData() instanceof Enemy) {
                 enemyContact--;
             }
-//        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
-//            evadeContact--;
+        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
+            evadeContact--;
         }
     }
 
@@ -481,6 +515,11 @@ public class Player extends Actor<PlayerState> {
         if (stats().isIntangible()) return false;
         if (super.damage(attackDamage, attackOrigin, knockback, entityFixture)) {
             stats().setInvulnerable(1.5f);
+            input().setGlide(false);
+            if (getState() == PlayerState.EVADE || getState() == PlayerState.EVADE_UP) {
+                stats().setEvading(false);
+                setState(PlayerState.FLY);
+            }
             return true;
         }
         return false;

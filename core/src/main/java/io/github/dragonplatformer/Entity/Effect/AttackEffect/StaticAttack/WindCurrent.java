@@ -10,6 +10,7 @@ import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Projectile;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.WindBreathProjectile;
 import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.Entity;
 
@@ -57,11 +58,19 @@ public class WindCurrent extends StaticAttack {
     @Override
     public boolean hit(Fixture contactFixture) {
         if (contactFixture.getUserData() instanceof Projectile || contactFixture.getUserData() instanceof Actor) {
+            if (contactFixture.getUserData() instanceof WindBreathProjectile) return false;
             Entity<?> e = (Entity<?>) contactFixture.getUserData();
             float windMult = 1;
-            if (e instanceof Projectile) windMult = 5 / ((Projectile) e).mass;
+            if (e instanceof Projectile) windMult = 2 / ((Projectile) e).mass;
+            float perpendicularDst = Math.max(Math.min(
+                e.getPosition().sub(getPosition()).dot(new Vector2(1, 0).setAngleDeg(getRotation() + 90)) / getHeight(),
+                1), -1);
+            float verticalMult = (float) Math.sin(Math.acos(perpendicularDst));
+            if (perpendicularDst < 0) verticalMult *= -1;
+
             e.applyWeightedForce(
                 new Vector2(windForce * windMult, 0).setAngleDeg(getRotation())
+                    .add(new Vector2(0, verticalMult * windForce * 0.5f).setAngleDeg(getRotation() + 90))
             );
             if (contactFixture.getUserData() instanceof Player) {
                 Player p = (Player) contactFixture.getUserData();
