@@ -5,8 +5,9 @@ public enum MovementType {
     FLEE,
     CAUTION,
     APPROACH,
+    FORWARD,
     LINE,
     PREDICT_LINE,
-    CIRCLE,
+    ORBIT,
     PATROL,
 }

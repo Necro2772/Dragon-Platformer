@@ -200,7 +200,7 @@ public abstract class Actor<T extends EntityState> extends Entity<T> {
 
     public void land() { }
 
-    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture, boolean stun) {
         if (!stats().isInvulnerable()) {
             stats().setHealth(stats().getHealth() - attackDamage);
             getBody().applyLinearImpulse(getPosition().sub(attackOrigin).setLength(knockback), getCenter(), true);

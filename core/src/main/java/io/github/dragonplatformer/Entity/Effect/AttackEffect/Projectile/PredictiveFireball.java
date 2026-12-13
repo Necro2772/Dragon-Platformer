@@ -13,7 +13,7 @@ public class PredictiveFireball extends Projectile {
     public PredictiveFireball(float damage, float knockback, float health, float x, float y, float radius,
                               Vector2 targetPos, Vector2 targetVel, EffectManager effectManager, AnimationManager animManager,
                               boolean isPlayer, World world) {
-        super(damage, knockback, health, 1.5f, x, y, radius, effectManager.obtainFirePurple(),
+        super(x, y, damage, knockback, health, 1.5f, radius, effectManager.obtainFirePurple(),
             AnimationKey.EFFECT_FIREBALL, effectManager, animManager, isPlayer, world);
         scaleEffect(radius / 0.3f);
         setTargetPos(new Vector2(targetPos));

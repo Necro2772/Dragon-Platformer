@@ -1,7 +1,6 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile;
 
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import io.github.dragonplatformer.Entity.AnimationKey;
@@ -24,31 +23,25 @@ public abstract class Projectile extends AttackEffect {
     private float restitution;
     private boolean destroyOnEnemy = true;
     private boolean hitProjectile = true;
-    private final boolean isPlayer;
-    protected final ParticleEffect effect;
-    private float effectScale = 1;
     private int hitboxFixtureIndex = -1;
     public float mass = 1;
 
-    public Projectile(float damage, float knockback, float health, float lifetime, float x, float y,
+    public Projectile(float x, float y, float damage, float knockback, float health, float lifetime,
                       float radius, ParticleEffect effect, AnimationKey animKey, EffectManager effectManager,
                       AnimationManager animManager, boolean isPlayer, World world) {
-        this(damage, knockback, health, lifetime, x, y, radius, radius, effect, animKey, effectManager, animManager, isPlayer, world);
+        this(x, y, damage, knockback, health, lifetime, radius, radius, effect, animKey, effectManager, animManager, isPlayer, world);
         setCollisionAsCircle(radius, new Vector2());
     }
 
-    public Projectile(float damage, float knockback, float health, float lifetime, float x, float y,
+    public Projectile(float x, float y, float damage, float knockback, float health, float lifetime,
                       float width, float height, ParticleEffect effect, AnimationKey animKey, EffectManager effectManager,
                       AnimationManager animManager, boolean isPlayer, World world) {
-        super(damage, knockback, lifetime, x, y, width, height, animKey, effectManager, animManager, world);
+        super(x, y, damage, knockback, lifetime, width, height, animKey, effectManager, animManager, isPlayer, world);
         this.health = health;
-        this.isPlayer = isPlayer;
         bodyFixtureShape = new PolygonShape();
         ((PolygonShape) bodyFixtureShape).setAsBox(getWidth() / 2f, getHeight() / 2f, new Vector2(), 0);
 
-        this.effect = effect;
-        this.effect.start();
-        this.effect.setPosition(getPosition().x, getPosition().y);
+        setEffect(effect);
     }
 
     @Override
@@ -165,15 +158,8 @@ public abstract class Projectile extends AttackEffect {
     @Override
     public void act(float delta) {
         super.act(delta);
-        effect.setPosition(getPosition().x, getPosition().y);
         if (health <= 0) delayedDestroy();
         if (!enabled) setVelFromSpeed(0);
-    }
-
-    @Override
-    public void destroy() {
-        effect.allowCompletion();
-        super.destroy();
     }
 
     @Override
@@ -220,17 +206,6 @@ public abstract class Projectile extends AttackEffect {
             }
             fixture.setFilterData(filter);
         }
-    }
-
-    @Override
-    public void setRotation(float rotation) {
-        super.setRotation(rotation);
-        Utils.rotateParticleEffect(effect, rotation, effectScale);
-    }
-
-    public void scaleEffect(float scale) {
-        this.effectScale = scale;
-        effect.scaleEffect(scale);
     }
 
     public void setHealth(float health) {

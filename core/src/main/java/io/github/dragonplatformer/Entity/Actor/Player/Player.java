@@ -9,6 +9,7 @@ import io.github.dragonplatformer.Entity.AnimationEvent;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.Actor.Enemy.Enemy;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
 import io.github.dragonplatformer.Entity.Effect.Loot.Loot;
 import io.github.dragonplatformer.Entity.Effect.Loot.LootType;
 import io.github.dragonplatformer.Entity.EffectManager;
@@ -16,12 +17,17 @@ import io.github.dragonplatformer.GameScreen.GameContactListener;
 import io.github.dragonplatformer.GameScreen.GameScreen;
 import io.github.dragonplatformer.Utils.Utils;
 
+import java.util.ArrayList;
+
 public class Player extends Actor<PlayerState> {
     public final PlayerInput input = new PlayerInput();
     private final int itemPickupFixtureIndex;
     private final int evadeFixtureIndex;
+    private final int nearbyEnemyFixtureIndex;
     private int enemyContact = 0;
     private int evadeContact = 0;
+    private final ArrayList<AttackEffect> evadeContactEntities = new ArrayList<>();
+    private final ArrayList<Enemy> nearbyEnemies = new ArrayList<>();
     private Enemy enemyContactEntity;
     private ParticleEffect glideEffect;
     private final ParticleEffect cursorEffect;
@@ -51,6 +57,8 @@ public class Player extends Actor<PlayerState> {
 
         FixtureDef evadeDef = new FixtureDef();
         evadeDef.isSensor = true;
+        evadeDef.filter.categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
+        evadeDef.filter.maskBits = GameContactListener.FilterBits.EFFECT.getBit();
         CircleShape evadeShape = new CircleShape();
         evadeShape.setRadius(2.5f);
         evadeShape.setPosition(getHitboxPosition());
@@ -59,10 +67,21 @@ public class Player extends Actor<PlayerState> {
         evadeDef.shape = evadeShape;
         Fixture evadeFixture = getBody().createFixture(evadeDef);
         evadeFixture.setUserData(this);
-        evadeFixture.getFilterData().categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
-        evadeFixture.getFilterData().maskBits = GameContactListener.FilterBits.EFFECT.getBit();
         evadeFixtureIndex = getBody().getFixtureList().indexOf(evadeFixture, true);
         evadeShape.dispose();
+
+        FixtureDef nearbyEnemyDef = new FixtureDef();
+        nearbyEnemyDef.isSensor = true;
+        nearbyEnemyDef.filter.categoryBits = GameContactListener.FilterBits.PLAYER.getBit();
+        nearbyEnemyDef.filter.maskBits = GameContactListener.FilterBits.ENEMY.getBit();
+        CircleShape nearbyEnemyShape = new CircleShape();
+        nearbyEnemyShape.setRadius(20f);
+        nearbyEnemyShape.setPosition(getHitboxPosition());
+        nearbyEnemyDef.shape = nearbyEnemyShape;
+        Fixture nearbyEnemyFixture = getBody().createFixture(nearbyEnemyDef);
+        nearbyEnemyFixture.setUserData(this);
+        nearbyEnemyFixtureIndex = getBody().getFixtureList().indexOf(nearbyEnemyFixture, true);
+        nearbyEnemyShape.dispose();
 
         state = PlayerState.IDLE;
         cursorEffect = effectManager.obtainChargeFirePlayer();
@@ -78,7 +97,7 @@ public class Player extends Actor<PlayerState> {
         cursorEffect.setPosition(getTargetPos().x, getTargetPos().y);
         //if (stats().isEvading() && evadeContact > 0) input().setEvadeDash(true);
         input().update(delta);
-        updatePlayerState();
+        updatePlayerState(delta);
         updatePlayerMovement(delta);
         if (input().meleeHit) {
             stats().getMeleeUpgrade().hitEffect(this, effectManager, animManager);
@@ -136,19 +155,34 @@ public class Player extends Actor<PlayerState> {
         stats().getEvadeUpgrade().act(delta, this, effectManager, animManager);
     }
 
-    private void updatePlayerState() {
+    private void updatePlayerState(float delta) {
         if (getState().isNonBlocking() || getCurrentAnim().isAnimationFinished(getStateTime())
             || getState() == PlayerState.JUMP) {
             if (input().getUseMelee()) {
                 stats().getMeleeUpgrade().startMelee(this);
                 input().resetMelee();
                 return;
-            } else if (input().getUseProjectile()) {
-                stats().getBreathUpgrade().use(this, effectManager, animManager);
-            } else if (input().getUseProjectile2()) {
-                stats().getBreathUpgrade2().use(this, effectManager, animManager);
             }
         }
+
+        // TODO: restrict this to not use breath while using melee attack
+        if (input().getUseProjectile()) {
+            if (getState() == PlayerState.ATTACK_GLIDE
+                || getState() == PlayerState.ATTACK_DIVE
+                || getState() == PlayerState.ATTACK_SOAR) {
+                if (!stats().getMeleeUpgrade().elementalMeleeUsed) {
+                    stats().getMeleeUpgrade().useElementalMelee(this, effectManager, animManager);
+                }
+            } else if (stats().getBreathUpgrade().currentAutoFireCD <= 0) {
+                stats().getBreathUpgrade().use(this, effectManager, animManager);
+                input().resetBreathCD();
+            }
+
+        }
+//        else if (input().getUseProjectile2() && stats().getBreathUpgrade2().currentAutoFireCD <= 0) {
+//            stats().getBreathUpgrade2().use(this, effectManager, animManager);
+//            input().resetBreathCD();
+//        }
 
         if (getCurrentAnim().isAnimationFinished(getStateTime())) {
              if (getState() == PlayerState.DEATH) {
@@ -256,7 +290,8 @@ public class Player extends Actor<PlayerState> {
                 if (vel.y < 0) input.setGlide(false);
             case GLIDE_SOAR_TRANSITION:
             case EVADE_UP:
-                maxVel.set(stats().soarVelX, stats().soarVelY);
+                float scale = (stats().getWindCharge() / 20 + 1);
+                maxVel.set(stats().soarVelX * scale, stats().soarVelY * scale);
                 accel.set(stats().soarAccX, stats().soarAccY);
 //                if (vel.y <= 0) accel.set(stats().diveAccX, stats().soarAccY * 2);
                 gravityEnabled = false;
@@ -266,6 +301,7 @@ public class Player extends Actor<PlayerState> {
             case GLIDE:
             case DIVE_GLIDE_TRANSITION:
             case SOAR_GLIDE_TRANSITION:
+                if (stats().getWindCharge() < 1) stats().setWindCharge(1);
             case EVADE_HORIZONTAL:
             case FLAP:
                 maxVel.set(stats().getGlideVel());
@@ -299,7 +335,7 @@ public class Player extends Actor<PlayerState> {
             case ATTACK_GLIDE:
             case ATTACK_SOAR:
             case ATTACK_DIVE:
-                damping().set(0, 0);
+                damping().set(1, 1);
                 if (vel.y < -5) damping().y = 5;
                 accel.x = 0;
 
@@ -312,7 +348,7 @@ public class Player extends Actor<PlayerState> {
                 float clampAngle = 30;
                 turnAngle = Math.min(turnAngle, clampAngle) / clampAngle;
 
-                applyTurnForce(turnAngle * stats().glideAttackTurnAcc, turnDir);
+                applyTurnForce(turnAngle * (stats().glideAttackTurnAcc * Math.max(1, (float) stats().glideLevel) / 3), turnDir);
                 //applyWeightedForce(getBody().getLinearVelocity().setLength(stats().glideAttackAcc));
                 //gravityEnabled = false;
                 break;
@@ -479,9 +515,15 @@ public class Player extends Actor<PlayerState> {
             }
         } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
             evadeContact++;
+            if (contactFixture.getUserData() instanceof AttackEffect
+                && !((AttackEffect) contactFixture.getUserData()).isPlayer) {
+                evadeContactEntities.add((AttackEffect) contactFixture.getUserData());
+            }
         } else if (getBody().getFixtureList().indexOf(entityFixture, true) == itemPickupFixtureIndex) {
             Loot item = (Loot) contactFixture.getUserData();
             item.moveToPlayer(getBody().getPosition());
+        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == nearbyEnemyFixtureIndex) {
+            if (contactFixture.getUserData() instanceof Enemy) nearbyEnemies.add((Enemy) contactFixture.getUserData());
         }
     }
 
@@ -503,23 +545,44 @@ public class Player extends Actor<PlayerState> {
             }
         } else if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
             evadeContact--;
+            if (contactFixture.getUserData() instanceof AttackEffect) {
+                if (evadeContactEntities.remove((AttackEffect) contactFixture.getUserData())) {
+                    stats().getEvadeUpgrade().use(this, effectManager, animManager);
+                }
+            }
+        } else if (getBody().getFixtureList().indexOf(entityFixture, true) == nearbyEnemyFixtureIndex) {
+            if (contactFixture.getUserData() instanceof Enemy) nearbyEnemies.remove((Enemy) contactFixture.getUserData());
         }
     }
 
+    /**
+     * Finds the nearest enemy within range. Will not detect enemies more than 20 units away.
+     * @param maxRange range (0,20) within which enemies are checked
+     * @return nearest enemy in range, or null if none are found
+     */
+    public Enemy nearestEnemy(float maxRange) {
+        float range2 = maxRange * maxRange;
+        return nearbyEnemies.stream().filter((enemy) -> getBody().getPosition().dst2(enemy.getPosition()) <= range2).reduce((
+            (enemy, enemy2) ->
+                getBody().getPosition().dst2(enemy.getPosition()) > getBody().getPosition().dst2(enemy2.getPosition()) ? enemy : enemy2
+            )).orElse(null);
+    }
+
     @Override
-    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture, boolean stun) {
 //        if (getBody().getFixtureList().indexOf(entityFixture, true) == evadeFixtureIndex) {
 //            if (stats().isEvading()) input().setEvadeDash(true);
 //            return false;
 //        }
         if (stats().isIntangible()) return false;
-        if (super.damage(attackDamage, attackOrigin, knockback, entityFixture)) {
+        if (super.damage(attackDamage, attackOrigin, knockback, entityFixture, stun)) {
             stats().setInvulnerable(1.5f);
             input().setGlide(false);
             if (getState() == PlayerState.EVADE || getState() == PlayerState.EVADE_UP) {
                 stats().setEvading(false);
                 setState(PlayerState.FLY);
             }
+            evadeContactEntities.clear();
             return true;
         }
         return false;

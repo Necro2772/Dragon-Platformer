@@ -21,6 +21,8 @@ import java.util.List;
 public abstract class MeleeUpgrade extends PlayerUpgrade {
     protected boolean reflect = false;
     protected float hitboxSizeModifier = 1;
+    public boolean elementalMeleeUsed = false;
+    private StaticAttack currentAttack = null;
 
     public MeleeUpgrade() {
         super();
@@ -34,6 +36,7 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
         //float angle = new Vector2(player.getTargetPos()).sub(player.getPosition()).angleDeg();
         if (player.stats().getGlideAttackCD() > 0) return;
         if (player.input().isGliding()) {
+            elementalMeleeUsed = false;
             if (player.input.downMove && !player.isGrounded()) {
                 player.setState(PlayerState.ATTACK_DIVE);
             } else if (player.input.upMove) {
@@ -59,6 +62,13 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
             }
         }
     }
+
+    public void useElementalMelee(Player player, EffectManager effectManager, AnimationManager animManager) {
+        elementalMeleeUsed = true;
+        player.input.useProjectileCharge(getElementalMeleeCost(player));
+    }
+
+    public abstract float getElementalMeleeCost(Player player);
 
     @Override
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
@@ -103,7 +113,7 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
             case ATTACK_GLIDE:
             case ATTACK_DIVE:
             case ATTACK_SOAR:
-                GlideAttack attack = new GlideAttack(
+                currentAttack = new GlideAttack(
                     1, 15, 0.15f,
                     1f,
                     new Vector2(0, 0),
@@ -111,14 +121,18 @@ public abstract class MeleeUpgrade extends PlayerUpgrade {
                     getGlideAttackEffect(effectManager),
                     effectManager, animManager, player
                 );
-                attack.setSpawnDelay(0.4f).setReflect(reflect);
+                currentAttack.setSpawnDelay(0.4f).setReflect(reflect);
                 player.applyTimedImpulse(
                     new Vector2(player.getBody().getLinearVelocity()).setLength(player.stats().glideAttackImpulse),
                     0.1f
                 );
-                attack.addSweetspot(new DefaultSweetspotCallback(effectManager, attack, player));
+//                attack.addSweetspot(new DefaultSweetspotCallback(effectManager, attack, player));
                 break;
         }
+    }
+
+    protected void cancelMelee() {
+        currentAttack.delayedDestroy();
     }
 
     public ParticleEffect getMeleeEffect(EffectManager effectManager) {

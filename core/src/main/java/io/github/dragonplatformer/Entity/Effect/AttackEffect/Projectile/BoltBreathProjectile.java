@@ -23,7 +23,7 @@ public class BoltBreathProjectile extends Projectile {
 
     public BoltBreathProjectile(float damage, float knockback, float lifetime, float x, float y, float diameter,
                                 Vector2 targetPos, EffectManager effectManager, AnimationManager animManager, World world) {
-        super(damage, knockback, 2, lifetime, x, y, 1, effectManager.obtainLightningBreath(),
+        super(x, y, damage, knockback, 2, lifetime, 1, effectManager.obtainLightningBreath(),
             AnimationKey.EFFECT_FIREBALL, effectManager, animManager, true, world);
         setCollisionAsCircle(diameter / 2 - 0.2f, new Vector2());
         setPassThroughEnemies();

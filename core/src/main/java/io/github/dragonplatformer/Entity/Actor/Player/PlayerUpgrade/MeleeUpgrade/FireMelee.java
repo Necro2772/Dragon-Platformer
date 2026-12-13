@@ -6,6 +6,7 @@ import io.github.dragonplatformer.Entity.Actor.Player.DragonElement;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.Actor.Player.PlayerState;
 import io.github.dragonplatformer.Entity.AnimationManager;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Meteor;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.FireballExplosion;
 import io.github.dragonplatformer.Entity.EffectManager;
 
@@ -19,19 +20,25 @@ public class FireMelee extends MeleeUpgrade {
     }
 
     @Override
-    public void hitEffect(Player player, EffectManager effectManager, AnimationManager animationManager) {
-        super.hitEffect(player, effectManager, animationManager);
-        float recoil = -2;
-        switch (player.getState()) {
-            case ATTACK_DIVE:
-            case ATTACK_GLIDE:
-            case ATTACK_SOAR:
-                new FireballExplosion(player.getPosition(), 1, 1, new Vector2(),
-                    effectManager, animationManager, true, player.getBody().getWorld());
-                player.applyWeightedImpulse(new Vector2(player.getBody().getLinearVelocity().scl(recoil)));
-                player.setState(PlayerState.FLY);
-                break;
+    public void useElementalMelee(Player player, EffectManager effectManager, AnimationManager animManager) {
+        super.useElementalMelee(player, effectManager, animManager);
+        //player.stats().glideLevel: [1,3]
+        int meteorCount = player.stats().glideLevel;
+        float playerAngle = player.getBody().getLinearVelocity().angleDeg();
+        for (int i = 0; i < meteorCount; i++) {
+            int side = (Math.random() > 0.5) ? 1 : -1;
+            float startAngle = playerAngle + side * (45 + 90 * (float) Math.random());
+            Vector2 target = player.getPosition().add(new Vector2(15, 0).setAngleDeg(player.getBody().getLinearVelocity().angleDeg()));
+            new Meteor(
+                player.getPosition(), target, startAngle, 1, 10, 3, 2.0f,
+                1.5f, effectManager, animManager, player.getBody().getWorld()
+            );
         }
+    }
+
+    @Override
+    public float getElementalMeleeCost(Player player) {
+        return 40;
     }
 
     @Override

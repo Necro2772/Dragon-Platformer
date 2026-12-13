@@ -1,6 +1,5 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile;
 
-import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.AnimationKey;
@@ -13,7 +12,7 @@ public class ArcingProjectile extends Projectile {
 
     public ArcingProjectile(float damage, float knockback, float health, float x, float y, float startAngle,
                             Vector2 targetPos, EffectManager effectManager, AnimationManager animManager, World world) {
-        super(damage, knockback, health, 5f, x, y, 1.75f, effectManager.obtainFireGold(),
+        super(x, y, damage, knockback, health, 5f, 1.75f, effectManager.obtainFireGold(),
             AnimationKey.EFFECT_EMPTY, effectManager, animManager, false, world);
         scaleEffect(1.75f / 0.3f);
         Vector2 targetOffset = new Vector2(targetPos).sub(getPosition());

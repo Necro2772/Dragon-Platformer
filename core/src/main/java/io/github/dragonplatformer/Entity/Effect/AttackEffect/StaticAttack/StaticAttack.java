@@ -1,6 +1,7 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
@@ -18,8 +19,7 @@ import io.github.dragonplatformer.Utils.Utils;
 import java.util.ArrayList;
 
 public abstract class StaticAttack extends AttackEffect {
-    private final boolean isPlayer;
-    private final AnimationManager animManager;
+    final AnimationManager animManager;
     private final ArrayList<Fixture> hitboxFixtures = new ArrayList<>();
 
     private boolean reflectProjectiles = false;
@@ -37,7 +37,6 @@ public abstract class StaticAttack extends AttackEffect {
                         EffectManager effectManager, AnimationManager animManager, Body body) {
         super(damage, knockback, lifetime, width, height, animKey, effectManager, animManager, body);
         setDisjointFixture(true);
-        this.isPlayer = body.getUserData() instanceof Player;
         this.animManager = animManager;
     }
 
@@ -55,8 +54,7 @@ public abstract class StaticAttack extends AttackEffect {
      */
     public StaticAttack(float x, float y, float damage, float knockback, float lifetime, float width, float height, AnimationKey animKey,
                         EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
-        super(damage, knockback, lifetime, x, y, width, height, animKey, effectManager, animManager, world);
-        this.isPlayer = isPlayer;
+        super(x, y, damage, knockback, lifetime, width, height, animKey, effectManager, animManager, isPlayer, world);
         this.animManager = animManager;
     }
 
@@ -177,6 +175,14 @@ public abstract class StaticAttack extends AttackEffect {
         if (isDestroyed()) return;
         if (!isDisjointFixture()) super.destroy();
         else {
+            if (getEffect() != null) getEffect().allowCompletion();
+            if (destroyEffectPool != null) {
+                ParticleEffect effect = effectManager.obtainEffect(destroyEffectPool);
+                effect.setPosition(getPosition().x, getPosition().y);
+                effect.scaleEffect(effectScale);
+                effect.reset();
+                effect.start();
+            }
             setDestroyed();
             for (Fixture f : hitboxFixtures) {
                 getBody().destroyFixture(f);

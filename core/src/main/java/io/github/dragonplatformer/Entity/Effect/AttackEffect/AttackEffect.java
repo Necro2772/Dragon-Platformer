@@ -3,6 +3,7 @@ package io.github.dragonplatformer.Entity.Effect.AttackEffect;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import io.github.dragonplatformer.Entity.Actor.Actor;
+import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
 import io.github.dragonplatformer.Entity.Effect.Effect;
@@ -15,10 +16,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public abstract class AttackEffect extends Effect {
+    public final boolean isPlayer;
     private final float damage;
     private final float knockback;
     protected float lifetime;
-    private float rotation = 0;
     private final Vector2 positionOffset = new Vector2();
     private float hitCD = -1;
     private int hitGroup = -1;
@@ -26,15 +27,17 @@ public abstract class AttackEffect extends Effect {
     private final Map<Fixture, Float> hitFixtures = new HashMap<>();
     private final ArrayList<Fixture> hitFixturesRemove = new ArrayList<>();
     private float hitStun = 0.1f;
+    private boolean stunOnHit = true;
     public boolean friendlyFire = false;
     protected HitEffect hitEffect = () -> {};
 
-    public AttackEffect(float damage, float knockback, float lifetime, float x, float y, float width, float height,
-                        AnimationKey animKey, EffectManager effectManager, AnimationManager animManager, World world) {
+    public AttackEffect(float x, float y, float damage, float knockback, float lifetime, float width, float height,
+                        AnimationKey animKey, EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
         super(x, y, width, height, animKey, effectManager, animManager, world);
         this.knockback = knockback;
         this.damage = damage;
         this.lifetime = lifetime;
+        this.isPlayer = isPlayer;
     }
 
     public AttackEffect(float damage, float knockback, float lifetime, float width, float height,
@@ -43,6 +46,7 @@ public abstract class AttackEffect extends Effect {
         this.knockback = knockback;
         this.damage = damage;
         this.lifetime = lifetime;
+        this.isPlayer = body.getUserData() instanceof Player;
     }
 
     @Override
@@ -115,7 +119,7 @@ public abstract class AttackEffect extends Effect {
 
     @Override
     public Vector2 getPosition() {
-        return super.getPosition().add(getPositionOffset().setAngleRad(getBody().getAngle()));
+        return super.getPosition().add(getPositionOffset().setAngleRad(getPositionOffset().angleRad() + getBody().getAngle()));
     }
 
     @Override
@@ -160,7 +164,7 @@ public abstract class AttackEffect extends Effect {
                         damage = getSweetspotDamage();
                         hitstun = getSweetspotHitStun();
                     }
-                    if (actor.damage(damage, getPosition(), getKnockback(), contactFixture)) {
+                    if (actor.damage(damage, getPosition(), getKnockback(), contactFixture, isStunOnHit())) {
                         ((Entity<?>) getBody().getUserData()).setHitStunTimer(hitstun);
                         actor.setHitStunTimer(hitstun);
                         actor.stats().addHitGroupInvul(getHitGroup(), getHitGroupCD());
@@ -173,22 +177,6 @@ public abstract class AttackEffect extends Effect {
         }
         hitEffect.hit();
         return true;
-    }
-
-    /**
-     * Sets the rotation in degrees
-     * @param rotation in degrees
-     */
-    public void setRotation(float rotation) {
-        this.rotation = rotation;
-    }
-
-    public float getRotation() {
-        return rotation;
-    }
-
-    public float getRotationClamped() {
-        return (rotation + 90) % 180 - 90;
     }
 
     public float getDamage() {
@@ -223,6 +211,14 @@ public abstract class AttackEffect extends Effect {
     public AttackEffect setSpawnDelay(float spawnDelay) {
         super.setSpawnDelay(spawnDelay);
         return this;
+    }
+
+    public boolean isStunOnHit() {
+        return stunOnHit;
+    }
+
+    public void setStunOnHit(boolean stunOnHit) {
+        this.stunOnHit = stunOnHit;
     }
 
     public interface HitEffect {

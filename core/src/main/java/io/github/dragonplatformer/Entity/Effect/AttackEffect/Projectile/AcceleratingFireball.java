@@ -13,7 +13,7 @@ public class AcceleratingFireball extends Projectile {
         public AcceleratingFireball(float damage, float knockback, float health, float x, float y, float radius,
                                     Vector2 targetPos, Vector2 targetVel, EffectManager effectManager, AnimationManager animManager,
                                     boolean isPlayer, World world) {
-            super(damage, knockback, health, 2.5f, x, y, radius, effectManager.obtainFireBlue(),
+            super(x, y, damage, knockback, health, 2.5f, radius, effectManager.obtainFireBlue(),
                 AnimationKey.EFFECT_FIREBALL, effectManager, animManager, isPlayer, world);
             scaleEffect(radius / 0.3f);
             setTargetPos(targetPos);

@@ -2,20 +2,19 @@ package io.github.dragonplatformer.Entity.Actor.Player.PlayerUpgrade.BreathUpgra
 
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
 import io.github.dragonplatformer.Entity.AnimationManager;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.BoltBreathProjectile;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.ConduitBreathProjectile;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.ChainLightning;
 import io.github.dragonplatformer.Entity.EffectManager;
 
-public class ConduitBreath extends BreathUpgrade {
-    public ConduitBreath() {
+public class LightningBreath extends BreathUpgrade {
+    public LightningBreath() {
         super();
     }
 
     @Override
     protected void useCharged(Player player, EffectManager effectManager, AnimationManager animManager) {
-        new ConduitBreathProjectile(
-            1, 3, 15, 0.5f, getBreathStartPos(player), player.getBody().getPosition(),
-            player.getTargetPos(), effectManager, animManager, player.getBody().getWorld()
+        new ChainLightning(
+            getBreathStartPos(player), 5f, 2, 0.5f, 5f,
+            effectManager, animManager, player.getBody().getWorld()
         );
     }
 
@@ -26,6 +25,6 @@ public class ConduitBreath extends BreathUpgrade {
 
     @Override
     protected float getChargeCost() {
-        return 60f;
+        return 50f;
     }
 }

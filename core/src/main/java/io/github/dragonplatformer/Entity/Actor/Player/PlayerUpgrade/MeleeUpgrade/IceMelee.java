@@ -13,6 +13,11 @@ public class IceMelee extends MeleeUpgrade {
     }
 
     @Override
+    public float getElementalMeleeCost(Player player) {
+        return 0;
+    }
+
+    @Override
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
         super.use(player, effectManager, animManager);
         switch (player.getState()) {

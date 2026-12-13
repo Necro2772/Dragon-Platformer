@@ -15,7 +15,7 @@ public class IceSpike extends Projectile {
 
     public IceSpike(float damage, float knockback, float x, float y, Vector2 targetPos,
                     EffectManager effectManager, AnimationManager animManager, boolean isPlayer, World world) {
-        super(damage, knockback, 1, 1.5f, x, y, 0.4f, effectManager.obtainIceSpike(),
+        super(x, y, damage, knockback, 1, 1.5f, 0.4f, effectManager.obtainIceSpike(),
             AnimationKey.EFFECT_EMPTY, effectManager, animManager, isPlayer, world);
         setTargetPos(new Vector2(targetPos));
         setAutoMove(true);

@@ -11,10 +11,10 @@ import io.github.dragonplatformer.Entity.EffectManager;
 public abstract class VisualEffect extends AttackEffect {
     ParticleEffect effect;
 
-    public VisualEffect(float x, float y, float duration, float rotation, ParticleEffect effect, EffectManager effectManager,
+    public VisualEffect(float x, float y, float lifetime, float rotation, ParticleEffect effect, EffectManager effectManager,
                         AnimationManager animationManager, World world) {
-        super(0, 0, duration, x, y, 1, 1, AnimationKey.EFFECT_EMPTY,
-            effectManager, animationManager, world);
+        super(x, y, 0, 0, lifetime, 1, 1, AnimationKey.EFFECT_EMPTY,
+            effectManager, animationManager, true, world);
         this.effect = effect;
         setRotation(rotation);
         effect.reset();

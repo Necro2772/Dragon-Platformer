@@ -11,7 +11,8 @@ import io.github.dragonplatformer.Entity.EffectManager;
 
 public abstract class BreathUpgrade extends PlayerUpgrade {
     ParticleEffect cdEffect;
-    boolean continuous = false;
+    float autoFireCD = 0f;
+    public float currentAutoFireCD = 0f;
 
     public BreathUpgrade() {
         super();
@@ -31,6 +32,7 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
     public void act(float delta, Player player, EffectManager effectManager, AnimationManager animManager) {
         super.act(delta, player, effectManager, animManager);
         Vector2 pos = getBreathStartPos(player);
+        currentAutoFireCD -= delta;
         if (cdEffect != null) {
             cdEffect.setPosition(pos.x, pos.y);
             if (player.input.getProjectileCharge() >= getChargeCost()) {
@@ -43,11 +45,13 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
     public void use(Player player, EffectManager effectManager, AnimationManager animManager) {
         Vector2 pos = getBreathStartPos(player);
         float charge = player.input().getProjectileCharge();
-        if (charge > getChargeCost()) {
-            if (!continuous) {
+        if (charge >= getChargeCost()) {
+            player.input().useProjectileCharge(getChargeCost());
+            if (autoFireCD == 0 || player.input.getProjectileCharge() < getChargeCost()) {
                 player.input().setUseProjectile(false);
                 player.input().setUseProjectile2(false);
             }
+            currentAutoFireCD = autoFireCD;
             useCharged(player, effectManager, animManager);
 //            if (cdEffect != null) cdEffect.allowCompletion();
 //            cdEffect = getCDParticle(effectManager);
@@ -62,7 +66,6 @@ public abstract class BreathUpgrade extends PlayerUpgrade {
                     effectManager, animManager, player.getBody().getWorld());
             }
             //player.stats().resetProjectileCD();
-            player.input().useProjectileCharge(getChargeCost());
         } else {
             useUncharged(charge, player, effectManager, animManager);
         }

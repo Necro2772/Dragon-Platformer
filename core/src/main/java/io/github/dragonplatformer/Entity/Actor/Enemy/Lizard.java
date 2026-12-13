@@ -34,8 +34,8 @@ public class Lizard extends Enemy {
     }
 
     @Override
-    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
-        if (super.damage(attackDamage, attackOrigin, knockback, entityFixture)) {
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture, boolean stun) {
+        if (super.damage(attackDamage, attackOrigin, knockback, entityFixture, stun)) {
             stats().resetAttackCD();
             return true;
         }
@@ -48,8 +48,8 @@ public class Lizard extends Enemy {
 
         switch (getState()) {
             case ATTACK:
-                new Fireball(1, 5, 1, getBody().getPosition().x, getBody().getPosition().y,
-                    1, new Vector2(stats().getPlayerPos()), effectManager, animManager, false, getBody().getWorld());
+//                new Fireball(1, 5, 1, getBody().getPosition().x, getBody().getPosition().y,
+//                    1, new Vector2(stats().getPlayerPos()), effectManager, animManager, false, getBody().getWorld());
 
         }
     }

@@ -1483,14 +1483,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
+  index: 1
 firedragon_idle
   rotate: false
   xy: 458, 698
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 2
 firedragon_run
   rotate: false
   xy: 922, 16
@@ -2237,14 +2237,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 4
+  index: 5
 firedragon_idle
   rotate: false
   xy: 156, 2
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 5
+  index: 4
 firedragon_idle
   rotate: false
   xy: 468, 18
@@ -2307,14 +2307,14 @@ firedragon_idle
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 15
+  index: 14
 firedragon_idle
   rotate: false
   xy: 666, 24
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 14
+  index: 15
 firedragon_idle
   rotate: false
   xy: 732, 24

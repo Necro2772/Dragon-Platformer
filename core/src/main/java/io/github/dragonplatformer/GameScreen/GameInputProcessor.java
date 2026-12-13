@@ -42,11 +42,11 @@ public class GameInputProcessor implements InputProcessor {
                 player.input.setFlap(true);
                 break;
             case Input.Keys.CONTROL_LEFT:
-                player.input.setEvade(true);
+//                player.input.setEvade(true);
                 break;
             case Input.Keys.E:
                 //player.input.setUseProjectile(true);
-                player.input.setUseProjectile2(true);
+//                player.input.setUseProjectile2(true);
                 break;
             case Input.Keys.B:
                 screen.toggleDebug();
@@ -82,11 +82,11 @@ public class GameInputProcessor implements InputProcessor {
                 player.input.setFlap(false);
                 break;
             case Input.Keys.CONTROL_LEFT:
-                player.input.setEvade(false);
+//                player.input.setEvade(false);
                 break;
             case Input.Keys.E:
                 //player.input.setUseProjectile(false);
-                player.input.setUseProjectile2(false);
+//                player.input.setUseProjectile2(false);
                 break;
             case Input.Keys.B:
                 break;

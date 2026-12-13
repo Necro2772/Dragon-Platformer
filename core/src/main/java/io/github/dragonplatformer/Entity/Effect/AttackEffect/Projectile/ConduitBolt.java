@@ -8,21 +8,23 @@ import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
 
 public class ConduitBolt extends Projectile {
-    public ConduitBolt(float damage, float knockback, float health, Vector2 position, float radius, Vector2 targetPos,
+    private int jumpCount;
+    public ConduitBolt(float damage, float knockback, float health, int jumpCount, Vector2 position, float radius, Vector2 targetPos,
                        EffectManager effectManager, AnimationManager animManager, World world) {
-        super(damage, knockback, health, 1f, position.x, position.y, radius,
+        super(position.x, position.y, damage, knockback, health, 1f, radius,
             effectManager.obtainLightningBreath(), AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
+        this.jumpCount = jumpCount;
         setTargetPos(new Vector2(targetPos));
         setAutoMove(true);
         setMovementType(MovementType.LINE);
         setSpeed(100);
-        setAcceleration(50);
+        //setAcceleration(50);
         init();
     }
 
     @Override
     public void act(float delta) {
         super.act(delta);
-        if (getTargetPos().dst2(getPosition()) < 4) delayedDestroy();
+        //if (getTargetPos().dst2(getPosition()) < 4) delayedDestroy();
     }
 }

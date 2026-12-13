@@ -16,7 +16,7 @@ public class WindBreathProjectile extends Projectile {
     public WindBreathProjectile(float damage, float knockback, float windForce, float lifetime, float effectDuration,
                                 float radius, Vector2 startPos, Vector2 targetPos, EffectManager effectManager,
                                 AnimationManager animManager, World world) {
-        super(damage, knockback, 1, lifetime, startPos.x, startPos.y, radius,
+        super(startPos.x, startPos.y, damage, knockback, 1, lifetime, radius,
             effectManager.obtainWindVortex(), AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
         this.effectDuration = effectDuration;
         this.windForce = windForce;

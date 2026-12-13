@@ -195,8 +195,8 @@ public abstract class Enemy extends Actor<EnemyState> {
     }
 
     @Override
-    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
-        if (super.damage(attackDamage, attackOrigin, knockback, entityFixture)) {
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture, boolean stun) {
+        if (super.damage(attackDamage, attackOrigin, knockback, entityFixture, stun)) {
             if (stats().isStunOnHit()) stats().setHitTimer(0.2f);
             return true;
         }

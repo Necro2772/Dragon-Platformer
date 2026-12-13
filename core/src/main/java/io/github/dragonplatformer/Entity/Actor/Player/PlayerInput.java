@@ -19,12 +19,13 @@ public class PlayerInput {
     public boolean meleeHit = false;
     public int meleeHitCount = 0;
     public int numJumps = 4;
-    public float projectileChargeSpeed = 8;
+    public float projectileChargeSpeed = 8 * 2;
     public float projectileChargeMax = 70;
     public float projectileCharge = projectileChargeMax;
     public float breathCount = 0;
     private int direction = 1;
     private Vector2 cursor = new Vector2();
+    public float breathCD = 1f / 110;
 
     public PlayerInput() {
     }
@@ -33,6 +34,11 @@ public class PlayerInput {
         if (projectileCharge < projectileChargeMax) {
             projectileCharge = Math.min(projectileChargeMax, projectileCharge + delta * projectileChargeSpeed);
         }
+        if (breathCD > 0) breathCD -= delta;
+    }
+
+    public void resetBreathCD() {
+        this.breathCD = 1f / 70;
     }
 
     public boolean isGliding() {

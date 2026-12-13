@@ -469,6 +469,8 @@ public class GameScreen implements Screen {
     }
 
     private void updateCamera() {
+        // TODO: change so that while in multiple camera areas, it takes the maximum bounds.
+        //  also consider adding a possible 'zoom' parameter to a camera area as an override
         OrthographicCamera camera = (OrthographicCamera) game.viewport.getCamera();
         float viewportWidth = game.viewport.getMinWorldWidth();
         float viewportHeight = game.viewport.getMinWorldHeight();

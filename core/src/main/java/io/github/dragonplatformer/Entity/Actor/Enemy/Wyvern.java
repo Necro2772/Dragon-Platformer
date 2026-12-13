@@ -78,8 +78,8 @@ public abstract class Wyvern extends Enemy {
     }
 
     @Override
-    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture) {
-        boolean result = super.damage(attackDamage, attackOrigin, knockback, entityFixture);
+    public boolean damage(float attackDamage, Vector2 attackOrigin, float knockback, Fixture entityFixture, boolean stun) {
+        boolean result = super.damage(attackDamage, attackOrigin, knockback, entityFixture, stun);
         if (result) {
             if (getState() == EnemyState.ATTACK) {
                 setState(EnemyState.IDLE);

@@ -8,6 +8,7 @@ import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.AnimationKey;
 import io.github.dragonplatformer.Entity.AnimationManager;
+import io.github.dragonplatformer.Entity.Effect.AttackEffect.AttackEffect;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.Projectile;
 import io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile.WindBreathProjectile;
 import io.github.dragonplatformer.Entity.EffectManager;
@@ -19,7 +20,6 @@ public class WindAura extends StaticAttack {
     public WindAura(float radius, Vector2 offset, float windForce, EffectManager effectManager, AnimationManager animManager, Body body) {
         super(0, 0, 0.5f, radius * 2, radius * 2, AnimationKey.EFFECT_EMPTY,
             effectManager, animManager, body);
-        setHitTimer(0);
         init(radius, offset);
         this.windForce = windForce;
         effect = effectManager.obtainGlide();
@@ -31,7 +31,6 @@ public class WindAura extends StaticAttack {
     public WindAura(Vector2 position, float radius, float lifetime, float windForce, EffectManager effectManager, AnimationManager animManager, World world) {
         super(position.x, position.y, 0, 0, lifetime, radius * 2, radius * 2,
             AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
-        setHitTimer(0);
         enableFriendlyFire();
         init(radius, new Vector2());
         this.windForce = windForce;
@@ -53,8 +52,8 @@ public class WindAura extends StaticAttack {
             if (contactFixture.getUserData() instanceof WindBreathProjectile) return false;
             Entity<?> e = (Entity<?>) contactFixture.getUserData();
             float windMult = 1;
-            if (e instanceof Projectile) windMult = 5 / ((Projectile) e).mass;
-            e.applyWeightedForce(
+            if (e instanceof Projectile) windMult = 2 / ((Projectile) e).mass;
+            e.applyWeightedImpulse(
                 new Vector2(windForce * windMult, 0).setAngleDeg(e.getPosition().sub(getPosition()).angleDeg())
             );
         }

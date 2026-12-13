@@ -56,12 +56,12 @@ public class PlayerStats extends ActorStats {
     public float flyAccX = 12;
     public float diveAccX = 48;
     public float diveAccY = -48;
-    public float soarAccX = 8;
+    public float soarAccX = 20;
     public float soarAccY = 12;
     public float evadeAccX = 0;
 
     public float glideAttackAcc = 0;
-    public float glideAttackTurnAcc = 60;
+    public float glideAttackTurnAcc = 80;
 
     public float glideImpulseX = 3;
     public float glideImpulseY = 6;
@@ -92,7 +92,7 @@ public class PlayerStats extends ActorStats {
     public float fallDamping = 20;
     public float evadeDamping = 30;
     public float glideDampingYNeg = 80;
-    public float glideDampingYPos = 10;
+    public float glideDampingYPos = 0;
 
     // GlideCharge
     public float glideChargeBase = 0.1f;
@@ -123,7 +123,7 @@ public class PlayerStats extends ActorStats {
     }
 
     public Vector2 getGlideVel() {
-        return new Vector2(glideVelX * (windCharge + 1), glideVelY);
+        return new Vector2(glideVelX * (windCharge / 10 + 2), glideVelY);
     }
 
     public void resetProjectileCD() {

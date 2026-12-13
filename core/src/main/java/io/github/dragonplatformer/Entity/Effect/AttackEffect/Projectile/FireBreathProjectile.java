@@ -17,7 +17,7 @@ public class FireBreathProjectile extends Projectile {
 
     public FireBreathProjectile(float damage, float knockback, float health, float lifetime, Vector2 position, float radius,
                                 Vector2 targetPos, EffectManager effectManager, AnimationManager animationManager, World world) {
-        super(damage, knockback, health, lifetime, position.x, position.y, radius, effectManager.obtainFirespread(),
+        super(position.x, position.y, damage, knockback, health, lifetime, radius, effectManager.obtainFirespread(),
             AnimationKey.EFFECT_EMPTY, effectManager, animationManager, true, world);
 //        this.explosionDamage = damage;
 //        this.explosionKnockback = knockback;

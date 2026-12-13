@@ -11,14 +11,17 @@ import io.github.dragonplatformer.Entity.EffectManager;
 import io.github.dragonplatformer.Entity.MovementType;
 
 public class FireStream extends Projectile {
-    int windCurrentContact = 0;
+//    int windCurrentContact = 0;
 
     public FireStream(float damage, float knockback, float health, float lifetime, Vector2 position, float radius,
                       Vector2 targetPos, EffectManager effectManager, AnimationManager animManager, World world) {
-        super(damage, knockback, health, lifetime, position.x, position.y, radius * 2, radius * 2, effectManager.obtainFireball(),
+        super(position.x, position.y, damage, knockback, health, lifetime, radius * 2, radius * 2, effectManager.obtainFireball(),
             AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
         setCollisionAsCircle(radius, new Vector2());
         setPassThroughEnemies();
+        setStunOnHit(false);
+        setHitStun(0.05f);
+        setDestroyEffect(effectManager.fireballHitPool);
 
         setTargetPos(new Vector2(targetPos));
         setAutoMove(true);
@@ -29,38 +32,27 @@ public class FireStream extends Projectile {
         init();
     }
 
-    @Override
-    public void act(float delta) {
-        if (windCurrentContact > 0) lifetime += delta * 0.6f;
-        super.act(delta);
-    }
-
-    @Override
-    public void beginContact(Fixture entityFixture, Fixture contactFixture) {
-        super.beginContact(entityFixture, contactFixture);
-        if (contactFixture.getUserData() instanceof WindCurrent
-            || contactFixture.getUserData() instanceof Tornado) {
-            windCurrentContact++;
-        }
-    }
-
-    @Override
-    public void endContact(Fixture entityFixture, Fixture contactFixture) {
-        super.endContact(entityFixture, contactFixture);
-        if (contactFixture.getUserData() instanceof WindCurrent
-            || contactFixture.getUserData() instanceof Tornado) {
-            windCurrentContact--;
-        }
-    }
-
-    @Override
-    public boolean hit(Fixture contactFixture) {
-        boolean result = super.hit(contactFixture);
-        if (result) {
-            ParticleEffect destroyEffect = effectManager.obtainFireballHit();
-            destroyEffect.setPosition(getPosition().x, getPosition().y);
-            destroyEffect.start();
-        }
-        return result;
-    }
+//    @Override
+//    public void act(float delta) {
+//        if (windCurrentContact > 0) lifetime += delta * 0.6f;
+//        super.act(delta);
+//    }
+//
+//    @Override
+//    public void beginContact(Fixture entityFixture, Fixture contactFixture) {
+//        super.beginContact(entityFixture, contactFixture);
+//        if (contactFixture.getUserData() instanceof WindCurrent
+//            || contactFixture.getUserData() instanceof Tornado) {
+//            windCurrentContact++;
+//        }
+//    }
+//
+//    @Override
+//    public void endContact(Fixture entityFixture, Fixture contactFixture) {
+//        super.endContact(entityFixture, contactFixture);
+//        if (contactFixture.getUserData() instanceof WindCurrent
+//            || contactFixture.getUserData() instanceof Tornado) {
+//            windCurrentContact--;
+//        }
+//    }
 }

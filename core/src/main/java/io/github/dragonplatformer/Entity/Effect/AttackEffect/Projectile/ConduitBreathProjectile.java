@@ -20,7 +20,7 @@ public class ConduitBreathProjectile extends Projectile {
 
     public ConduitBreathProjectile(float damage, float knockback, float lifetime, float moveTime, Vector2 position, Vector2 playerPos,
                                    Vector2 targetPos, EffectManager effectManager, AnimationManager animManager, World world) {
-        super(0, 0, 20, lifetime, position.x, position.y, 1,
+        super(position.x, position.y, 0, 0, 20, lifetime, 1,
             effectManager.obtainLightningBreath(), AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
         this.playerPos = playerPos;
         moveTimer = moveTime;
@@ -49,10 +49,10 @@ public class ConduitBreathProjectile extends Projectile {
                 if (attackCD <= 0) {
                     attackCD = attackDelay;
                     if (playerPos.dst2(getPosition()) <= range2 && getLOS(playerPos)) {
-                        new ConduitBolt(
-                            damage, knockback, 1, getPosition(), 1, playerPos, effectManager,
-                            animManager, getBody().getWorld()
-                        );
+//                        new ConduitBolt(
+//                            damage, knockback, 1, getPosition(), 1, playerPos, effectManager,
+//                            animManager, getBody().getWorld()
+//                        );
                     }
                 }
             }

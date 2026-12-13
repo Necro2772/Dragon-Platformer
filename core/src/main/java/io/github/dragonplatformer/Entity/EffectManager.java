@@ -9,55 +9,56 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.utils.Array;
 
 public class EffectManager {
-    private final ParticleEffectPool playerSmokePool;
-    private final ParticleEffectPool glideAttackPool;
-    private final ParticleEffectPool meleeHitPool;
-    private final ParticleEffectPool neutralMeleePool;
+    public final ParticleEffectPool playerSmokePool;
+    public final ParticleEffectPool glideAttackPool;
+    public final ParticleEffectPool meleeHitPool;
+    public final ParticleEffectPool neutralMeleePool;
 
-    private final ParticleEffectPool critHitPool;
+    public final ParticleEffectPool critHitPool;
 
-    private final ParticleEffectPool chargeFirePool;
-    private final ParticleEffectPool chargeFirePlayerPool;
-    private final ParticleEffectPool fireballPool;
-    private final ParticleEffectPool fireballMediumPool;
-    private final ParticleEffectPool fireballHitPool;
-    private final ParticleEffectPool explosionPool;
-    private final ParticleEffectPool fireMeleePool;
-    private final ParticleEffectPool firespreadPool;
+    public final ParticleEffectPool chargeFirePool;
+    public final ParticleEffectPool chargeFirePlayerPool;
+    public final ParticleEffectPool fireballPool;
+    public final ParticleEffectPool fireballMediumPool;
+    public final ParticleEffectPool fireballHitPool;
+    public final ParticleEffectPool explosionPool;
+    public final ParticleEffectPool fireMeleePool;
+    public final ParticleEffectPool firespreadPool;
 
-    private final ParticleEffectPool lightningBreathPool;
+    public final ParticleEffectPool lightningBreathPool;
 
-    private final ParticleEffectPool chargeFirePurplePool;
-    private final ParticleEffectPool chargeFireBluePool;
-    private final ParticleEffectPool chargeFireGoldPool;
-    private final ParticleEffectPool firePurplePool;
-    private final ParticleEffectPool fireBluePool;
-    private final ParticleEffectPool fireGoldPool;
+    public final ParticleEffectPool chargeFirePurplePool;
+    public final ParticleEffectPool chargeFireBluePool;
+    public final ParticleEffectPool chargeFireGoldPool;
+    public final ParticleEffectPool firePurplePool;
+    public final ParticleEffectPool fireBluePool;
+    public final ParticleEffectPool fireGoldPool;
 
-    private final ParticleEffectPool iceSpikePool;
-    private final ParticleEffectPool chargeIcePlayerPool;
-    private final ParticleEffectPool iceSpikeHitPool;
-    private final ParticleEffectPool iceGlidePool;
-    private final ParticleEffectPool iceExplosionPool;
+    public final ParticleEffectPool iceSpikePool;
+    public final ParticleEffectPool chargeIcePlayerPool;
+    public final ParticleEffectPool iceSpikeHitPool;
+    public final ParticleEffectPool iceGlidePool;
+    public final ParticleEffectPool iceExplosionPool;
 
-    private final ParticleEffectPool earthMeleePool;
-    private final ParticleEffectPool earthGlideAttackPool;
+    public final ParticleEffectPool earthMeleePool;
+    public final ParticleEffectPool earthGlideAttackPool;
 
-    private final ParticleEffectPool windVortexPool;
-    private final ParticleEffectPool windCurrentPool;
+    public final ParticleEffectPool windVortexPool;
+    public final ParticleEffectPool windCurrentPool;
 
-    private final ParticleEffectPool enemyDeathPool;
-    private final ParticleEffectPool glidePool;
-    private final ParticleEffectPool jumpWindPool;
-    private final ParticleEffectPool flapWindPool;
-    private final ParticleEffectPool projectileShootPool;
-    private final ParticleEffectPool portalPool;
+    public final ParticleEffectPool enemyDeathPool;
+    public final ParticleEffectPool glidePool;
+    public final ParticleEffectPool jumpWindPool;
+    public final ParticleEffectPool flapWindPool;
+    public final ParticleEffectPool projectileShootPool;
+    public final ParticleEffectPool portalPool;
+    public final ParticleEffectPool evadeWindPool;
 
-    private final ParticleEffectPool glideChargePool;
+    public final ParticleEffectPool glideChargePool;
 
-    private final ParticleEffectPool glideCharge1Pool;
-    private final ParticleEffectPool glideCharge2Pool;
-    private final ParticleEffectPool glideCharge3Pool;
+    public final ParticleEffectPool glideCharge1Pool;
+    public final ParticleEffectPool glideCharge2Pool;
+    public final ParticleEffectPool glideCharge3Pool;
 
     private final Array<PooledEffect> effects;
 
@@ -110,6 +111,7 @@ public class EffectManager {
         glidePool = initPool("glidewind.p", atlas, 1, 2);
         jumpWindPool = initPool("jumpwind.p", atlas, 2, 10);
         flapWindPool = initPool("flapwind.p", atlas, 2, 10);
+        evadeWindPool = initPool("evadewind.p", atlas, 2, 5);
         projectileShootPool = initPool("projectileshoot.p", atlas, 2, 5);
         portalPool = initPool("portal.p", atlas, 2, 5);
         effects = new Array<>();
@@ -122,10 +124,14 @@ public class EffectManager {
         return new ParticleEffectPool(effect, initialCapacity, maxCapacity);
     }
 
-    private PooledEffect obtainEffect(ParticleEffectPool pool) {
+    public PooledEffect obtainEffect(ParticleEffectPool pool) {
         PooledEffect effect = pool.obtain();
         effects.add(effect);
         return effect;
+    }
+
+    public PooledEffect obtainEvadeWind() {
+        return obtainEffect(evadeWindPool);
     }
 
     public PooledEffect obtainGlideCharge1() {

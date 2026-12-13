@@ -50,6 +50,8 @@ public abstract class Entity<T extends EntityState> {
     private final List<PatrolPoint> patrolPath = new ArrayList<>();
     private float patrolTime = 0;
     private boolean destroyed = false;
+    private float rotation = 0;
+    private float orbitRadius;
 
     public Entity(float x, float y, float width, float height, Map<T, AnimationWrapper> anims,
                   Map<T, List<AnimationEvent>> animEvents, EffectManager effectManager, AnimationManager animManager,
@@ -146,17 +148,49 @@ public abstract class Entity<T extends EntityState> {
                     );
                 }
             } else if (isFloating) {
-                applyWeightedForce(
-                    new Vector2(direction).scl(
-                        Math.min(getAcceleration(), (speed - getBody().getLinearVelocity().len()) / delta)
-                    )
-                );
-                int turnDir = 1;
-                if (direction.angleDeg(getBody().getLinearVelocity()) > 180) {
-                    turnDir = -1;
+                float currentSpeed = getBody().getLinearVelocity().len();
+                if (movementType == MovementType.ORBIT) {
+                    float dstMult = Math.max(getPosition().sub(getTargetPos()).len() - orbitRadius - 1, 0) / 2;
+                    float pullAcc = getAcceleration() * dstMult;
+                    applyWeightedForce(new Vector2(direction).scl(getAcceleration()));
+                    applyWeightedForce(new Vector2(getTargetPos()).sub(getPosition()).setLength(pullAcc));
+
+                    float angleDif = direction.angleDeg(getBody().getLinearVelocity());
+
+                    if (currentSpeed > speed && (angleDif < 90 || angleDif > 270)) {
+                        applyWeightedForce(getBody().getLinearVelocity().scl(-1)
+                            .setLength((1 + dstMult) * getAcceleration() * (float) -Math.cos(Math.toRadians(angleDif)))
+                        );
+                    }
+                } else {
+                    float effectiveSpeed = speed;
+                    if (getMovementType() == MovementType.APPROACH) {
+                        effectiveSpeed = Math.min(effectiveSpeed, effectiveSpeed * getPosition().dst(targetPos) / 2);
+                    }
+
+                    applyWeightedForce(new Vector2(direction).scl(getAcceleration()));
+
+                    float angleDif = direction.angleDeg(getBody().getLinearVelocity());
+
+                    if (currentSpeed > effectiveSpeed && (angleDif < 90 || angleDif > 270)) {
+                        applyWeightedForce(getBody().getLinearVelocity().scl(-1)
+                            .setLength(getAcceleration() * (float) -Math.cos(Math.toRadians(angleDif)))
+                        );
+                    }
+//                    if (currentSpeed <= speed) {
+//                        applyWeightedForce(
+//                            new Vector2(direction).scl(
+//                                Math.min(getAcceleration(), (speed - getBody().getLinearVelocity().len()) / delta)
+//                            )
+//                        );
+//                    }
+//                    int turnDir = 1;
+//                    if (direction.angleDeg(getBody().getLinearVelocity()) > 180) {
+//                        turnDir = -1;
+//                    }
+//                    float turnForce = (float) Math.sin(Math.toRadians(Math.min(180 - Math.abs(direction.angleDeg(getBody().getLinearVelocity()) - 180), 90)));
+//                    applyTurnForce(turnAcceleration * turnForce, turnDir);
                 }
-                float turnForce = (float) Math.sin(Math.toRadians(Math.min(180 - Math.abs(direction.angleDeg(getBody().getLinearVelocity()) - 180), 90)));
-                applyTurnForce(turnAcceleration * turnForce, turnDir);
             } else {
                 applyClampedForce(direction.scl(getAcceleration()), new Vector2(-speed, -speed),
                     new Vector2(speed, speed));
@@ -229,11 +263,28 @@ public abstract class Entity<T extends EntityState> {
             case LINE:
                 direction.set(getTargetPos()).sub(spawnPos()).nor();
                 break;
+            case FORWARD:
+                if (getBody().getLinearVelocity().isZero()) {
+                    direction.set(new Vector2(1, 0).setAngleDeg(getRotation()));
+                } else {
+                    direction.set(getBody().getLinearVelocity().nor());
+                }
+                break;
             case PREDICT_LINE:
                 direction.set(getPredictedTargetPos(targetPos.dst(spawnPos()) / speed));
                 direction.sub(spawnPos()).nor();
                 break;
-            case CIRCLE:
+            case ORBIT:
+                Vector2 currentVel = getBody().getLinearVelocity();
+                if (currentVel.isZero()) currentVel.set(new Vector2(targetPos).sub(getPosition()));
+                int side = (currentVel.crs(new Vector2(getTargetPos()).sub(getPosition())) < 0) ? 1 : -1;
+                direction.set(getTargetPos()).sub(getPosition())
+                    .rotate90(side)
+                    .setLength(orbitRadius)
+                    .add(getTargetPos())
+                    .sub(getPosition())
+                    .nor();
+                break;
             case CAUTION:
                 break;
             case PATROL:
@@ -242,6 +293,22 @@ public abstract class Entity<T extends EntityState> {
                 break;
         }
         return direction;
+    }
+
+    /**
+     * Sets the rotation in degrees
+     * @param rotation in degrees
+     */
+    public void setRotation(float rotation) {
+        this.rotation = rotation;
+    }
+
+    public float getRotation() {
+        return rotation;
+    }
+
+    public float getRotationClamped() {
+        return (rotation + 90) % 180 - 90;
     }
 
     public Entity<T> setSpawnDelay(float spawnDelay) {
@@ -309,6 +376,14 @@ public abstract class Entity<T extends EntityState> {
 
     public void setVisible(boolean isVisible) {
         this.visible = isVisible;
+    }
+
+    public float getOrbitRadius() {
+        return orbitRadius;
+    }
+
+    public void setOrbitRadius(float orbitRadius) {
+        this.orbitRadius = orbitRadius;
     }
 
     private static class StaticBodyRayCast implements RayCastCallback {

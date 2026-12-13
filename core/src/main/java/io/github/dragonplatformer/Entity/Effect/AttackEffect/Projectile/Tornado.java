@@ -1,19 +1,17 @@
 package io.github.dragonplatformer.Entity.Effect.AttackEffect.Projectile;
 
-import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 import io.github.dragonplatformer.Entity.*;
 import io.github.dragonplatformer.Entity.Actor.Actor;
 import io.github.dragonplatformer.Entity.Actor.Player.Player;
-import io.github.dragonplatformer.Entity.Effect.AttackEffect.StaticAttack.WindCurrent;
 
 public class Tornado extends Projectile {
     final float windForce;
     public Tornado(float windForce, float lifetime, Vector2 position, float width,
                    EffectManager effectManager, AnimationManager animManager, World world) {
-        super(0, 0, 1, lifetime, position.x, position.y, width, width * 2.0f,
+        super(position.x, position.y, 0, 0, 1, lifetime, width, width * 2.0f,
             effectManager.obtainGlide(), AnimationKey.EFFECT_EMPTY, effectManager, animManager, true, world);
         this.windForce = windForce;
         setPassThroughProjectiles();
@@ -25,7 +23,7 @@ public class Tornado extends Projectile {
         damping().set(10, 30);
         setAutoMove(false);
         setMovementType(MovementType.IDLE);
-        effect.scaleEffect(width / 2);
+        scaleEffect(width / 2);
         setMass(20);
         init();
     }
